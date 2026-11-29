@@ -1,6 +1,6 @@
 """Settings of a synthetic host that installs EHRFire as a library."""
 
-SECRET_KEY = "synthetic-test-only"  # noqa: S105
+SECRET_KEY = "synthetic-test-only"
 INSTALLED_APPS = [
     "django.contrib.auth",
     "django.contrib.contenttypes",

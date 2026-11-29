@@ -27,6 +27,7 @@ Django app, create a client with `createEhrfireClient({ basePath: "/records" })`
 
 Run `pnpm --filter @ehrfire/client pack` in this workspace to build a tarball
 with JavaScript and type declarations. See the [embedding guide](../../docs/embedding.md).
+
 ## Local release preparation
 
 See [ownership, security/support and release gates](RELEASE.md) and the

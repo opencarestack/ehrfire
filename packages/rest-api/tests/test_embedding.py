@@ -11,7 +11,7 @@ __all__ = ["explicit_synthetic_backend", "tenant_client"]
 
 
 def test_independent_host_loads_models_migrations_and_routes():
-    subprocess.run(  # noqa: S603
+    subprocess.run(
         [
             sys.executable,
             "-c",

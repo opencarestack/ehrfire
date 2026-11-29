@@ -14,12 +14,11 @@ ehrfire-core = { path = "packages/ehrfire-core", develop = true }
 ehrfire-client = { path = "packages/client", develop = true }
 ehrfire-security = { path = "packages/security", develop = true }
 ehrfire-fhir-r5 = { path = "packages/fhir-r5", develop = true }
-pydantic-djmodel = { path = "packages/pydantic-djmodel", develop = true }
+pydantic-djmodel = { git = "https://github.com/xmnlab/pydantic-djmodel.git", rev = "de84337009f07f2cd8e9b629f6fdf1e1b20226b9" }
 
 [dependency-groups]
 dev = [
   "build>=1.3,<2",
-  "hypothesis>=6.140,<7",
   "pytest>=8.4,<9",
   "pytest-django>=4.11,<5",
   "ruff>=0.12,<1",

@@ -1,0 +1,1 @@
+"""EHRFire tenancy migrations."""

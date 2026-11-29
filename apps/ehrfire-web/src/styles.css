@@ -1,0 +1,75 @@
+:root {
+  color: #17222c;
+  background: #f4f7f7;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-synthesis: none;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  width: min(68rem, calc(100% - 2rem));
+  margin: 0 auto;
+  padding: 2rem 0 4rem;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 5rem;
+}
+
+section {
+  max-width: 50rem;
+}
+
+h1 {
+  max-width: 14ch;
+  margin: 0;
+  color: #123f45;
+  font-size: clamp(2.5rem, 7vw, 5.5rem);
+  letter-spacing: -0.045em;
+  line-height: 0.96;
+}
+
+p {
+  color: #52626b;
+  font-size: 1.125rem;
+  line-height: 1.7;
+}
+
+.eyebrow {
+  color: #087f75;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.status-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 4rem;
+  padding: 1.5rem;
+  border: 1px solid #d9e4e4;
+  border-radius: 1rem;
+  background: #fff;
+}
+
+.status-card h2 {
+  margin: 0;
+}
+
+output {
+  color: #087f75;
+  font-weight: 700;
+}

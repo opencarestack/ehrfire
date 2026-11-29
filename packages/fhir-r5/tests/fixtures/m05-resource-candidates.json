@@ -1,0 +1,187 @@
+[
+  {
+    "resourceType": "Organization",
+    "id": "organization",
+    "active": true,
+    "name": "SYNTHETIC Organization",
+    "identifier": [
+      {
+        "system": "urn:example:synthetic",
+        "value": "DEMO-ORG"
+      }
+    ]
+  },
+  {
+    "resourceType": "Location",
+    "id": "location",
+    "status": "active",
+    "name": "SYNTHETIC Room",
+    "managingOrganization": {
+      "reference": "Organization/organization"
+    }
+  },
+  {
+    "resourceType": "Practitioner",
+    "id": "practitioner",
+    "active": true,
+    "name": [
+      {
+        "family": "SYNTHETIC",
+        "given": ["Demonstration"]
+      }
+    ]
+  },
+  {
+    "resourceType": "PractitionerRole",
+    "id": "role",
+    "active": true,
+    "practitioner": {
+      "reference": "Practitioner/practitioner"
+    },
+    "organization": {
+      "reference": "Organization/organization"
+    },
+    "location": [
+      {
+        "reference": "Location/location"
+      }
+    ]
+  },
+  {
+    "resourceType": "Patient",
+    "id": "patient",
+    "active": true,
+    "name": [
+      {
+        "family": "SYNTHETIC",
+        "given": ["Example"]
+      }
+    ],
+    "managingOrganization": {
+      "reference": "Organization/organization"
+    },
+    "generalPractitioner": [
+      {
+        "reference": "PractitionerRole/role"
+      }
+    ]
+  },
+  {
+    "resourceType": "RelatedPerson",
+    "id": "related",
+    "active": true,
+    "patient": {
+      "reference": "Patient/patient"
+    },
+    "name": [
+      {
+        "family": "SYNTHETIC",
+        "given": ["Representative"]
+      }
+    ]
+  },
+  {
+    "resourceType": "Encounter",
+    "id": "encounter",
+    "status": "in-progress",
+    "subject": {
+      "reference": "Patient/patient"
+    },
+    "serviceProvider": {
+      "reference": "Organization/organization"
+    }
+  },
+  {
+    "resourceType": "Observation",
+    "id": "observation",
+    "status": "preliminary",
+    "code": {
+      "text": "SYNTHETIC demonstration only"
+    },
+    "subject": {
+      "reference": "Patient/patient"
+    },
+    "performer": [
+      {
+        "reference": "Practitioner/practitioner"
+      }
+    ]
+  },
+  {
+    "resourceType": "Appointment",
+    "id": "appointment",
+    "status": "proposed",
+    "participant": [
+      {
+        "actor": {
+          "reference": "Patient/patient"
+        },
+        "status": "needs-action"
+      }
+    ]
+  },
+  {
+    "resourceType": "EpisodeOfCare",
+    "id": "episode",
+    "status": "planned",
+    "patient": {
+      "reference": "Patient/patient"
+    }
+  },
+  {
+    "resourceType": "Condition",
+    "id": "condition",
+    "clinicalStatus": {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+          "code": "active"
+        }
+      ]
+    },
+    "subject": {
+      "reference": "Patient/patient"
+    },
+    "code": {
+      "text": "SYNTHETIC placeholder, not a diagnosis"
+    }
+  },
+  {
+    "resourceType": "AllergyIntolerance",
+    "id": "allergy",
+    "patient": {
+      "reference": "Patient/patient"
+    },
+    "code": {
+      "text": "SYNTHETIC placeholder only"
+    }
+  },
+  {
+    "resourceType": "Procedure",
+    "id": "procedure",
+    "status": "preparation",
+    "subject": {
+      "reference": "Patient/patient"
+    },
+    "code": {
+      "text": "SYNTHETIC placeholder, not a care order"
+    }
+  },
+  {
+    "resourceType": "DocumentReference",
+    "id": "document",
+    "status": "current",
+    "subject": {
+      "reference": "Patient/patient"
+    },
+    "content": [
+      {
+        "attachment": {
+          "contentType": "application/pdf",
+          "url": "urn:uuid:00000000-0000-4000-8000-000000000001",
+          "title": "SYNTHETIC unimplemented attachment"
+        }
+      }
+    ]
+  }
+]

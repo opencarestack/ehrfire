@@ -1,0 +1,19 @@
+[project]
+name = "ehrfire-client"
+version = "0.1.0"
+description = "Transport-injected, Django-free EHRFire API contracts and client"
+requires-python = ">=3.14,<3.15"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+readme = "README.md"
+dependencies = []
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ehrfire_client"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

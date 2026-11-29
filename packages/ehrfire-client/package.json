@@ -1,0 +1,22 @@
+{
+  "name": "@ehrfire/client",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "node tests/client.test.mjs",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.build.json"
+  },
+  "packageManager": "pnpm@11.22.0",
+  "engines": {
+    "node": ">=24.18 <25"
+  },
+  "devDependencies": {
+    "typescript": "^6.0.0"
+  }
+}

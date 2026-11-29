@@ -1,0 +1,6 @@
+name: ehrfire
+channels:
+  - conda-forge
+dependencies:
+  - python=3.14
+  - poetry=2.4.1

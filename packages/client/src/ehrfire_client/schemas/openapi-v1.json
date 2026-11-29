@@ -1,0 +1,1823 @@
+{
+  "components": {
+    "schemas": {
+      "AmendmentIntentDraft": {
+        "additionalProperties": false,
+        "description": "DESIGN ONLY. A request for review, never permission to change signed content.",
+        "properties": {
+          "schema_version": {
+            "const": "1.0.0",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/ResourceRef"
+          },
+          "statement": {
+            "maxLength": 2048,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema_version",
+          "source",
+          "statement"
+        ],
+        "type": "object",
+        "x-ehrfire-stage": "design-only"
+      },
+      "BundleEntry": {
+        "additionalProperties": false,
+        "properties": {
+          "fullUrl": {
+            "pattern": "^urn:uuid:[0-9a-f-]{36}$",
+            "type": "string"
+          },
+          "request": {
+            "$ref": "#/components/schemas/BundleEntryRequest"
+          },
+          "resource": {
+            "$ref": "#/components/schemas/FHIRResource"
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "type": "object"
+      },
+      "BundleEntryRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "ifMatch": {
+            "pattern": "^(W/)?\"[1-9][0-9]*\"$",
+            "type": "string"
+          },
+          "method": {
+            "enum": [
+              "GET",
+              "POST",
+              "PUT",
+              "DELETE"
+            ],
+            "type": "string"
+          },
+          "url": {
+            "pattern": "^(Patient|Encounter|Observation)(/[A-Za-z0-9.-]{1,64}(/_history/[1-9][0-9]*)?)?$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "method",
+          "url"
+        ],
+        "type": "object"
+      },
+      "BundleRequest": {
+        "additionalProperties": false,
+        "description": "Disabled by default; bounded exact-URL interactions only. Creates require stable fullUrl UUIDs; PUT/DELETE require ifMatch. No overall Bundle idempotency receipt.",
+        "properties": {
+          "entry": {
+            "items": {
+              "$ref": "#/components/schemas/BundleEntry"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "type": "array"
+          },
+          "resourceType": {
+            "const": "Bundle",
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "batch",
+              "transaction"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "resourceType",
+          "type",
+          "entry"
+        ],
+        "type": "object"
+      },
+      "DecisionEvidence": {
+        "additionalProperties": false,
+        "properties": {
+          "authority_revision": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          },
+          "decision_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "policy_version": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "decision_id",
+          "policy_version",
+          "authority_revision"
+        ],
+        "type": "object"
+      },
+      "FHIRBundle": {
+        "additionalProperties": true,
+        "properties": {
+          "resourceType": {
+            "const": "Bundle",
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "collection",
+              "history",
+              "searchset",
+              "batch-response",
+              "transaction-response"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "resourceType",
+          "type"
+        ],
+        "type": "object"
+      },
+      "FHIRResource": {
+        "additionalProperties": true,
+        "description": "Opaque R5 JSON validated by the server; no duplicated generated FHIR types.",
+        "properties": {
+          "resourceType": {
+            "enum": [
+              "Patient",
+              "Encounter",
+              "Observation"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "resourceType"
+        ],
+        "type": "object"
+      },
+      "GrantIntentDraft": {
+        "additionalProperties": false,
+        "description": "DESIGN ONLY. No grant endpoint, identity proof or policy approval.",
+        "properties": {
+          "expires_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "patient_id": {
+            "pattern": "^[A-Za-z0-9.-]{1,64}$",
+            "type": "string"
+          },
+          "purpose": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          },
+          "recipient_principal_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "resource_types": {
+            "items": {
+              "enum": [
+                "Patient",
+                "Encounter",
+                "Observation"
+              ],
+              "type": "string"
+            },
+            "maxItems": 3,
+            "minItems": 1,
+            "type": "array"
+          },
+          "schema_version": {
+            "const": "1.0.0",
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema_version",
+          "patient_id",
+          "recipient_principal_id",
+          "purpose",
+          "resource_types",
+          "expires_at"
+        ],
+        "type": "object",
+        "x-ehrfire-stage": "design-only"
+      },
+      "OperationOutcome": {
+        "additionalProperties": false,
+        "properties": {
+          "issue": {
+            "items": {
+              "$ref": "#/components/schemas/OutcomeIssue"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "type": "array"
+          },
+          "resourceType": {
+            "const": "OperationOutcome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "resourceType",
+          "issue"
+        ],
+        "type": "object"
+      },
+      "OutcomeIssue": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          },
+          "diagnostics": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          },
+          "severity": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "severity",
+          "code",
+          "diagnostics"
+        ],
+        "type": "object"
+      },
+      "ProposedUpdateDraft": {
+        "additionalProperties": false,
+        "description": "DESIGN ONLY. No promotion endpoint or worker chart-write authority.",
+        "properties": {
+          "resource": {
+            "$ref": "#/components/schemas/FHIRResource"
+          },
+          "schema_version": {
+            "const": "1.0.0",
+            "type": "string"
+          },
+          "snapshot_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/ResourceRef"
+          }
+        },
+        "required": [
+          "schema_version",
+          "snapshot_id",
+          "source",
+          "resource"
+        ],
+        "type": "object",
+        "x-ehrfire-stage": "design-only"
+      },
+      "ResourceRef": {
+        "additionalProperties": false,
+        "properties": {
+          "logical_id": {
+            "pattern": "^[A-Za-z0-9.-]{1,64}$",
+            "type": "string"
+          },
+          "resource_type": {
+            "enum": [
+              "Patient",
+              "Encounter",
+              "Observation"
+            ],
+            "type": "string"
+          },
+          "version": {
+            "maximum": 2147483647,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "resource_type",
+          "logical_id",
+          "version"
+        ],
+        "type": "object"
+      },
+      "SnapshotAuthority": {
+        "additionalProperties": false,
+        "properties": {
+          "decisions": {
+            "items": {
+              "$ref": "#/components/schemas/DecisionEvidence"
+            },
+            "maxItems": 22,
+            "minItems": 1,
+            "type": "array"
+          },
+          "delegation_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "workload_id": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "workload_id",
+          "delegation_id",
+          "decisions"
+        ],
+        "type": "object"
+      },
+      "SnapshotRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "categories": {
+            "items": {
+              "enum": [
+                "demographics",
+                "encounter",
+                "observations"
+              ],
+              "type": "string"
+            },
+            "maxItems": 3,
+            "minItems": 1,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "encounter_id": {
+            "pattern": "^[A-Za-z0-9.-]{1,64}$",
+            "type": "string"
+          },
+          "patient_id": {
+            "pattern": "^[A-Za-z0-9.-]{1,64}$",
+            "type": "string"
+          },
+          "resources": {
+            "items": {
+              "$ref": "#/components/schemas/ResourceRef"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "type": "array"
+          },
+          "schema_version": {
+            "const": "1.0.0",
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema_version",
+          "patient_id",
+          "categories",
+          "resources"
+        ],
+        "type": "object"
+      },
+      "SnapshotResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "authority": {
+            "$ref": "#/components/schemas/SnapshotAuthority"
+          },
+          "bundle": {
+            "$ref": "#/components/schemas/FHIRBundle"
+          },
+          "captured_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "clinical_approved": {
+            "const": false,
+            "type": "boolean"
+          },
+          "content_hash": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "correlation_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "purpose": {
+            "const": "synthetic-demo",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": "1.0.0",
+            "type": "string"
+          },
+          "snapshot_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "versions": {
+            "items": {
+              "$ref": "#/components/schemas/VersionEvidence"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "schema_version",
+          "snapshot_id",
+          "tenant_id",
+          "purpose",
+          "correlation_id",
+          "captured_at",
+          "clinical_approved",
+          "bundle",
+          "content_hash",
+          "versions",
+          "authority"
+        ],
+        "type": "object"
+      },
+      "TransparencyQueryDraft": {
+        "additionalProperties": false,
+        "description": "DESIGN ONLY. Disclosure rules and response fields await M07.",
+        "properties": {
+          "count": {
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "patient_id": {
+            "pattern": "^[A-Za-z0-9.-]{1,64}$",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": "1.0.0",
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema_version",
+          "patient_id",
+          "count"
+        ],
+        "type": "object",
+        "x-ehrfire-stage": "design-only"
+      },
+      "VersionEvidence": {
+        "additionalProperties": false,
+        "properties": {
+          "content_hash": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "logical_id": {
+            "pattern": "^[A-Za-z0-9.-]{1,64}$",
+            "type": "string"
+          },
+          "resource_type": {
+            "enum": [
+              "Patient",
+              "Encounter",
+              "Observation"
+            ],
+            "type": "string"
+          },
+          "version": {
+            "maximum": 2147483647,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "resource_type",
+          "logical_id",
+          "version",
+          "content_hash"
+        ],
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "browserSession": {
+        "description": "Authenticated session plus CSRF on unsafe methods; never an authorization grant.",
+        "in": "cookie",
+        "name": "ehrfire_sessionid",
+        "type": "apiKey"
+      },
+      "verifiedWorkload": {
+        "description": "Opaque credential verified by the unconfigured workload/delegation authenticator. Header presence alone never authenticates.",
+        "in": "header",
+        "name": "Authorization",
+        "type": "apiKey"
+      }
+    }
+  },
+  "info": {
+    "title": "EHRFire bounded synthetic API",
+    "version": "1.0.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/fhir/R5": {
+      "parameters": [],
+      "post": {
+        "operationId": "submitBundle",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-EHRFIRE-Tenant-ID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-CSRFToken",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/fhir+json": {
+              "schema": {
+                "$ref": "#/components/schemas/BundleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FHIRBundle"
+                }
+              }
+            },
+            "description": "Bounded synthetic response"
+          },
+          "401": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Shared request/session infrastructure failure; not a clinical authorization decision"
+          },
+          "413": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Shared request/session infrastructure failure; not a clinical authorization decision"
+          },
+          "414": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Shared request/session infrastructure failure; not a clinical authorization decision"
+          },
+          "429": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Shared request/session infrastructure failure; not a clinical authorization decision"
+          },
+          "503": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Shared request/session infrastructure failure; not a clinical authorization decision"
+          },
+          "default": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Sanitized failure"
+          }
+        },
+        "security": [
+          {
+            "browserSession": []
+          }
+        ],
+        "x-ehrfire-default-disabled": true
+      }
+    },
+    "/fhir/R5/metadata": {
+      "get": {
+        "operationId": "getCapabilities",
+        "responses": {
+          "200": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Experimental R5 CapabilityStatement with engine identity"
+          },
+          "401": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Shared request/session infrastructure failure; not a clinical authorization decision"
+          },
+          "413": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Shared request/session infrastructure failure; not a clinical authorization decision"
+          },
+          "414": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Shared request/session infrastructure failure; not a clinical authorization decision"
+          },
+          "429": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Shared request/session infrastructure failure; not a clinical authorization decision"
+          },
+          "503": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Shared request/session infrastructure failure; not a clinical authorization decision"
+          }
+        },
+        "security": []
+      },
+      "parameters": []
+    },
+    "/fhir/R5/{resource_type}": {
+      "get": {
+        "operationId": "listResources",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-EHRFIRE-Tenant-ID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "_count",
+            "required": false,
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "_cursor",
+            "required": false,
+            "schema": {
+              "maxLength": 512,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FHIRBundle"
+                }
+              }
+            },
+            "description": "Bounded synthetic response"
+          },
+          "401": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Shared request/session infrastructure failure; not a clinical authorization decision"
+          },
+          "413": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Shared request/session infrastructure failure; not a clinical authorization decision"
+          },
+          "414": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Shared request/session infrastructure failure; not a clinical authorization decision"
+          },
+          "429": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Shared request/session infrastructure failure; not a clinical authorization decision"
+          },
+          "503": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Shared request/session infrastructure failure; not a clinical authorization decision"
+          },
+          "default": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Sanitized failure"
+          }
+        },
+        "security": [
+          {
+            "browserSession": []
+          }
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "resource_type",
+          "required": true,
+          "schema": {
+            "enum": [
+              "Patient",
+              "Encounter",
+              "Observation"
+            ],
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "operationId": "createResource",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-EHRFIRE-Tenant-ID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-CSRFToken",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/fhir+json": {
+              "schema": {
+                "$ref": "#/components/schemas/FHIRResource"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FHIRResource"
+                }
+              }
+            },
+            "description": "Bounded synthetic response"
+          },
+          "401": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Shared request/session infrastructure failure; not a clinical authorization decision"
+          },
+          "413": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Shared request/session infrastructure failure; not a clinical authorization decision"
+          },
+          "414": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Shared request/session infrastructure failure; not a clinical authorization decision"
+          },
+          "429": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Shared request/session infrastructure failure; not a clinical authorization decision"
+          },
+          "503": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Shared request/session infrastructure failure; not a clinical authorization decision"
+          },
+          "default": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Sanitized failure"
+          }
+        },
+        "security": [
+          {
+            "browserSession": []
+          }
+        ]
+      }
+    },
+    "/fhir/R5/{resource_type}/_search": {
+      "parameters": [
+        {
+          "in": "path",
+          "name": "resource_type",
+          "required": true,
+          "schema": {
+            "enum": [
+              "Patient",
+              "Encounter",
+              "Observation"
+            ],
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "operationId": "searchResources",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-EHRFIRE-Tenant-ID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-CSRFToken",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "additionalProperties": {
+                  "maxLength": 512,
+                  "type": "string"
+                },
+                "description": "Type-specific allowlist from CapabilityStatement. _count 1..100, _cursor optional. Repeat the same body filters for cursor paging; cursors are not snapshot isolation.",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FHIRBundle"
+                }
+              }
+            },
+            "description": "Bounded synthetic response"
+          },
+          "401": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Shared request/session infrastructure failure; not a clinical authorization decision"
+          },
+          "413": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Shared request/session infrastructure failure; not a clinical authorization decision"
+          },
+          "414": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Shared request/session infrastructure failure; not a clinical authorization decision"
+          },
+          "429": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Shared request/session infrastructure failure; not a clinical authorization decision"
+          },
+          "503": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Shared request/session infrastructure failure; not a clinical authorization decision"
+          },
+          "default": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Sanitized failure"
+          }
+        },
+        "security": [
+          {
+            "browserSession": []
+          }
+        ]
+      }
+    },
+    "/fhir/R5/{resource_type}/{logical_id}": {
+      "delete": {
+        "operationId": "deleteResource",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-EHRFIRE-Tenant-ID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-CSRFToken",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Bounded synthetic response"
+          },
+          "401": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Shared request/session infrastructure failure; not a clinical authorization decision"
+          },
+          "412": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "If-Match does not identify the current version"
+          },
+          "413": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Shared request/session infrastructure failure; not a clinical authorization decision"
+          },
+          "414": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Shared request/session infrastructure failure; not a clinical authorization decision"
+          },
+          "429": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Shared request/session infrastructure failure; not a clinical authorization decision"
+          },
+          "503": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Shared request/session infrastructure failure; not a clinical authorization decision"
+          },
+          "default": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Sanitized failure"
+          }
+        },
+        "security": [
+          {
+            "browserSession": []
+          }
+        ]
+      },
+      "get": {
+        "operationId": "readResource",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-EHRFIRE-Tenant-ID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FHIRResource"
+                }
+              }
+            },
+            "description": "Bounded synthetic response"
+          },
+          "401": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Shared request/session infrastructure failure; not a clinical authorization decision"
+          },
+          "413": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Shared request/session infrastructure failure; not a clinical authorization decision"
+          },
+          "414": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Shared request/session infrastructure failure; not a clinical authorization decision"
+          },
+          "429": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Shared request/session infrastructure failure; not a clinical authorization decision"
+          },
+          "503": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Shared request/session infrastructure failure; not a clinical authorization decision"
+          },
+          "default": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Sanitized failure"
+          }
+        },
+        "security": [
+          {
+            "browserSession": []
+          }
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "resource_type",
+          "required": true,
+          "schema": {
+            "enum": [
+              "Patient",
+              "Encounter",
+              "Observation"
+            ],
+            "type": "string"
+          }
+        },
+        {
+          "in": "path",
+          "name": "logical_id",
+          "required": true,
+          "schema": {
+            "pattern": "^[A-Za-z0-9.-]{1,64}$",
+            "type": "string"
+          }
+        }
+      ],
+      "put": {
+        "operationId": "updateResource",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-EHRFIRE-Tenant-ID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-CSRFToken",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/fhir+json": {
+              "schema": {
+                "$ref": "#/components/schemas/FHIRResource"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FHIRResource"
+                }
+              }
+            },
+            "description": "Bounded synthetic response"
+          },
+          "401": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Shared request/session infrastructure failure; not a clinical authorization decision"
+          },
+          "412": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "If-Match does not identify the current version"
+          },
+          "413": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Shared request/session infrastructure failure; not a clinical authorization decision"
+          },
+          "414": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Shared request/session infrastructure failure; not a clinical authorization decision"
+          },
+          "429": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Shared request/session infrastructure failure; not a clinical authorization decision"
+          },
+          "503": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Shared request/session infrastructure failure; not a clinical authorization decision"
+          },
+          "default": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Sanitized failure"
+          }
+        },
+        "security": [
+          {
+            "browserSession": []
+          }
+        ]
+      }
+    },
+    "/fhir/R5/{resource_type}/{logical_id}/_history": {
+      "get": {
+        "operationId": "resourceHistory",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-EHRFIRE-Tenant-ID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "_count",
+            "required": false,
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "_before",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FHIRBundle"
+                }
+              }
+            },
+            "description": "Bounded synthetic response"
+          },
+          "401": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Shared request/session infrastructure failure; not a clinical authorization decision"
+          },
+          "413": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Shared request/session infrastructure failure; not a clinical authorization decision"
+          },
+          "414": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Shared request/session infrastructure failure; not a clinical authorization decision"
+          },
+          "429": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Shared request/session infrastructure failure; not a clinical authorization decision"
+          },
+          "503": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Shared request/session infrastructure failure; not a clinical authorization decision"
+          },
+          "default": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Sanitized failure"
+          }
+        },
+        "security": [
+          {
+            "browserSession": []
+          }
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "resource_type",
+          "required": true,
+          "schema": {
+            "enum": [
+              "Patient",
+              "Encounter",
+              "Observation"
+            ],
+            "type": "string"
+          }
+        },
+        {
+          "in": "path",
+          "name": "logical_id",
+          "required": true,
+          "schema": {
+            "pattern": "^[A-Za-z0-9.-]{1,64}$",
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "/fhir/R5/{resource_type}/{logical_id}/_history/{version}": {
+      "get": {
+        "operationId": "readVersion",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-EHRFIRE-Tenant-ID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FHIRResource"
+                }
+              }
+            },
+            "description": "Bounded synthetic response"
+          },
+          "401": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Shared request/session infrastructure failure; not a clinical authorization decision"
+          },
+          "413": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Shared request/session infrastructure failure; not a clinical authorization decision"
+          },
+          "414": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Shared request/session infrastructure failure; not a clinical authorization decision"
+          },
+          "429": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Shared request/session infrastructure failure; not a clinical authorization decision"
+          },
+          "503": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Shared request/session infrastructure failure; not a clinical authorization decision"
+          },
+          "default": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Sanitized failure"
+          }
+        },
+        "security": [
+          {
+            "browserSession": []
+          }
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "resource_type",
+          "required": true,
+          "schema": {
+            "enum": [
+              "Patient",
+              "Encounter",
+              "Observation"
+            ],
+            "type": "string"
+          }
+        },
+        {
+          "in": "path",
+          "name": "logical_id",
+          "required": true,
+          "schema": {
+            "pattern": "^[A-Za-z0-9.-]{1,64}$",
+            "type": "string"
+          }
+        },
+        {
+          "in": "path",
+          "name": "version",
+          "required": true,
+          "schema": {
+            "maximum": 2147483647,
+            "minimum": 1,
+            "type": "integer"
+          }
+        }
+      ]
+    },
+    "/internal/v1/clinical-snapshots": {
+      "parameters": [],
+      "post": {
+        "description": "Private workload plus delegated user context. No authenticator shipped; cookies/session fallback forbidden. Reauthorization on every request.",
+        "operationId": "createClinicalSnapshot",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SnapshotRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SnapshotResponse"
+                }
+              }
+            },
+            "description": "Bounded synthetic response"
+          },
+          "401": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Shared request/session infrastructure failure; not a clinical authorization decision"
+          },
+          "413": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Shared request/session infrastructure failure; not a clinical authorization decision"
+          },
+          "414": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Shared request/session infrastructure failure; not a clinical authorization decision"
+          },
+          "429": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Shared request/session infrastructure failure; not a clinical authorization decision"
+          },
+          "503": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Shared request/session infrastructure failure; not a clinical authorization decision"
+          },
+          "default": {
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationOutcome"
+                }
+              }
+            },
+            "description": "Sanitized failure"
+          }
+        },
+        "security": [
+          {
+            "verifiedWorkload": []
+          }
+        ]
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "x-ehrfire-clinical-approved": false,
+  "x-ehrfire-request-byte-limit": 1048576
+}

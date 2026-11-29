@@ -1,0 +1,97 @@
+{
+  "$id": "urn:ehrfire:event:resource-change:2.0.0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "else": {
+        "properties": {
+          "version": {
+            "minimum": 2
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "EhrResourceCreated"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "version": {
+            "const": 1
+          }
+        }
+      }
+    }
+  ],
+  "properties": {
+    "classification": {
+      "const": "restricted-identifiers"
+    },
+    "correlation_id": {
+      "format": "uuid",
+      "type": "string"
+    },
+    "event_id": {
+      "format": "uuid",
+      "type": "string"
+    },
+    "event_type": {
+      "enum": [
+        "EhrResourceCreated",
+        "EhrResourceUpdated",
+        "EhrResourceDeleted"
+      ]
+    },
+    "occurred_at": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "resource_id": {
+      "format": "uuid",
+      "type": "string"
+    },
+    "resource_type": {
+      "enum": [
+        "RelatedPerson",
+        "Practitioner",
+        "PractitionerRole",
+        "Organization",
+        "Location"
+      ]
+    },
+    "schema_version": {
+      "const": "2.0.0"
+    },
+    "tenant_id": {
+      "format": "uuid",
+      "type": "string"
+    },
+    "version": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "version_id": {
+      "format": "uuid",
+      "type": "string"
+    }
+  },
+  "required": [
+    "classification",
+    "correlation_id",
+    "event_id",
+    "event_type",
+    "occurred_at",
+    "resource_id",
+    "resource_type",
+    "schema_version",
+    "tenant_id",
+    "version",
+    "version_id"
+  ],
+  "title": "EHRFire foundation resource changes v2 (synthetic repository only)",
+  "type": "object"
+}

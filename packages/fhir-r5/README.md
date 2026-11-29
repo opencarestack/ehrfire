@@ -32,6 +32,31 @@ Official archive acquisition, pinned-environment regeneration, PostgreSQL,
 independent builds and official-validator acceptance remain open. Do not claim
 FHIR conformance from Pydantic validation, synthetic fixtures or a metadata check.
 
+## Install schema-derived Django models
+
+Install `ehrfire-fhir-r5[projections]` and add `ehrfire_fhir_r5.orm` to
+`INSTALLED_APPS`. The app discovers the installed R5 Pydantic models and their
+concrete field relationships during Django startup. `Reference` fields refer to
+the FHIR reference value model. Polymorphic values, including `contained`, and
+FHIR extension fields use JSON. Django keeps its own primary key and maps the
+FHIR ID to `fhir_id`.
+
+For a reusable installation, create a migrations package in the Django project
+and configure `MIGRATION_MODULES = {"ehrfire_r5_models": "myproject.fhir_migrations"}`.
+The standalone API can use the same configuration via its Django settings module.
+Set `EHRFIRE_R5_EXCLUDE_MODELS` to a list of class names or dotted class paths
+if the project needs to omit particular models.
+
+After installing or upgrading `fhir.resources`, run:
+
+```bash
+python manage.py makemigrations ehrfire_r5_models
+```
+
+Django compares the discovered schema with the previous migration state. Review
+the generated operations before running `migrate`. The app is opt-in and uses
+its own tables, independently of EHRFire's working resource store and REST API.
+
 ## Official artifact inspection and content-addressed caching
 
 Activate Conda `hipercare` before local commands. Acquire the exact archive from

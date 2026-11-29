@@ -1,6 +1,6 @@
 // Same-origin browser client. No workload/snapshot credential API is exposed here.
-import type { FHIRBundle, FHIRResource } from "./schema";
-export type * from "./schema";
+import type { FHIRBundle, FHIRResource } from "./schema.js";
+export type * from "./schema.js";
 
 const kinds = new Set(["Patient", "Encounter", "Observation"]);
 
@@ -48,30 +48,43 @@ async function request(
   return value as Record<string, unknown>;
 }
 
-export async function readResource(
-  tenant: string,
-  kind: string,
-  id: string,
-): Promise<FHIRResource> {
-  const value = await request(path(kind, id), tenant);
-  if (value.resourceType !== kind || value.id !== id)
-    throw new Error("EHRFire response identity mismatch");
-  return value;
+export interface EhrfireClientOptions {
+  /** Django URL prefix before /fhir/R5, on the current origin. */
+  basePath?: string;
 }
 
-export async function searchResources(
-  tenant: string,
-  kind: string,
-  parameters: Record<string, string>,
-  csrfToken: string,
-): Promise<FHIRBundle> {
-  if (!csrfToken) throw new Error("CSRF token is required");
-  const value = await request(`${path(kind)}/_search`, tenant, {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded", "X-CSRFToken": csrfToken },
-    body: new URLSearchParams(parameters).toString(),
-  });
-  if (value.resourceType !== "Bundle" || value.type !== "searchset")
-    throw new Error("Invalid search response");
-  return value;
+export function createEhrfireClient({ basePath = "" }: EhrfireClientOptions = {}) {
+  if (
+    !/^(?:\/[A-Za-z0-9._~-]+)*\/?$/.test(basePath) ||
+    basePath.split("/").some((segment) => segment === "." || segment === "..")
+  ) {
+    throw new Error("Invalid same-origin EHRFire base path");
+  }
+  const prefix = basePath.replace(/\/$/, "");
+  return {
+    async readResource(tenant: string, kind: string, id: string): Promise<FHIRResource> {
+      const value = await request(`${prefix}${path(kind, id)}`, tenant);
+      if (value.resourceType !== kind || value.id !== id)
+        throw new Error("EHRFire response identity mismatch");
+      return value;
+    },
+    async searchResources(
+      tenant: string,
+      kind: string,
+      parameters: Record<string, string>,
+      csrfToken: string,
+    ): Promise<FHIRBundle> {
+      if (!csrfToken) throw new Error("CSRF token is required");
+      const value = await request(`${prefix}${path(kind)}/_search`, tenant, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded", "X-CSRFToken": csrfToken },
+        body: new URLSearchParams(parameters).toString(),
+      });
+      if (value.resourceType !== "Bundle" || value.type !== "searchset")
+        throw new Error("Invalid search response");
+      return value;
+    },
+  };
 }
+
+export const { readResource, searchResources } = createEhrfireClient();

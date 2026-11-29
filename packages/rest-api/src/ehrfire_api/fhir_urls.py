@@ -10,19 +10,11 @@ from .fhir import (
     ResourceVersionView,
     UnsupportedFHIRView,
 )
-from .health import health, ready
 from .schema import OpenAPIView
-from .snapshots import ClinicalSnapshotView
 
-urlpatterns = [
-    path("healthz", health),
-    path("readyz", ready),
+_PATTERNS = [
     path("fhir/R5/metadata", CapabilityStatementView.as_view(), name="fhir-capability"),
-    path("fhir/R5/openapi.json", OpenAPIView.as_view(), name="ehrfire-openapi"),
     path("fhir/R5", BundleView.as_view(), name="fhir-bundle"),
-    path(
-        "internal/v1/clinical-snapshots", ClinicalSnapshotView.as_view(), name="clinical-snapshot"
-    ),
     path(
         "fhir/R5/<str:resource_type>/_search",
         ResourceSearchView.as_view(),
@@ -51,7 +43,21 @@ urlpatterns = [
     re_path(r"^fhir/.*$", UnsupportedFHIRView.as_view(), name="fhir-unsupported"),
 ]
 
-# Canonical contracts use slashless URLs; FHIR aliases never redirect a POST body.
-for pattern in tuple(urlpatterns[:-1]):
-    if str(pattern.pattern).startswith("fhir/"):
-        urlpatterns.insert(-1, path(str(pattern.pattern) + "/", pattern.callback))
+app_name = "ehrfire"
+
+
+def fhir_urlpatterns(*, include_workload=False):
+    patterns = [
+        path(
+            "fhir/R5/openapi.json",
+            OpenAPIView.as_view(include_workload=include_workload),
+            name="ehrfire-openapi",
+        ),
+        *_PATTERNS[:-1],
+    ]
+    # Slash aliases preserve the request body. Only canonical routes are named.
+    aliases = [path(f"{pattern.pattern}/", pattern.callback) for pattern in patterns]
+    return [*patterns, *aliases, _PATTERNS[-1]]
+
+
+urlpatterns = fhir_urlpatterns()

@@ -1,16 +1,21 @@
 [project]
 name = "ehrfire-api"
 version = "0.1.0"
-description = "Reference Django/DRF server for EHRFire"
+description = "Embeddable Django REST API and reference server for EHRFire"
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
 requires-python = ">=3.14,<3.15"
 dependencies = [
-  "ehrfire-security",
-  "Django[argon2]>=6.0.8,<6.1",
+  "Django>=6.0.8,<6.1",
   "djangorestframework>=3.16,<3.17",
   "ehrfire-core",
+]
+
+[project.optional-dependencies]
+standalone = [
+  "ehrfire-security",
+  "Django[argon2]>=6.0.8,<6.1",
   "gunicorn>=23,<24",
   "psycopg[binary]>=3.2,<3.3",
 ]

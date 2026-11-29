@@ -38,6 +38,18 @@ The current code is an engineering foundation. It is not a complete FHIR
 server, certified health IT, medical advice, or approved for production
 clinical use.
 
+## Workspace
+
+| Component                                | Directory                                                     |
+| ---------------------------------------- | ------------------------------------------------------------- |
+| Django models, migrations and repository | [packages/ehrfire-core](packages/ehrfire-core)                |
+| REST API and OpenAPI contract            | [packages/rest-api](packages/rest-api)                        |
+| TypeScript client                        | [packages/ehrfire-client](packages/ehrfire-client)            |
+| Standalone entry point and frontend      | [apps/api](apps/api) and [apps/ehrfire-web](apps/ehrfire-web) |
+
+See the [embedding guide](docs/embedding.md) to use the Django or REST package
+in an existing project.
+
 ## Development
 
 See the [standalone guide](docs/standalone.md) for Python and frontend checks,

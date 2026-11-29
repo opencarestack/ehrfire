@@ -1,7 +1,11 @@
-# EHRFire reference API
+# EHRFire REST API
 
-This is the standalone Django composition root for EHRFire. The
-initial endpoint surface is intentionally limited to a public R5 capability
+Install `ehrfire-api` in a Django project and include `ehrfire_api.fhir_urls`
+to mount the FHIR API. See the [embedding guide](../../docs/embedding.md).
+The `standalone` extra includes the dependencies for the reference Django
+settings and server.
+
+The initial endpoint surface is intentionally limited to a public R5 capability
 statement and authenticated, tenant-bound CRUD/history/search for the first
 synthetic resource set.
 

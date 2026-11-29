@@ -10,7 +10,7 @@ pnpm-lock.yaml
 # Byte-canonical EHRFire outputs: scripts/check-python.sh runs each owning generator --check.
 # Keep these exact paths; hand-maintained JSON and fixtures remain formatted.
 # scripts/generate-api-contracts.py
-apps/api/src/ehrfire_api/schemas/openapi-v1.json
+packages/rest-api/src/ehrfire_api/schemas/openapi-v1.json
 packages/client/src/ehrfire_client/schemas/openapi-v1.json
 packages/ehrfire-client/src/schema.ts
 # scripts/generate-event-schema.py

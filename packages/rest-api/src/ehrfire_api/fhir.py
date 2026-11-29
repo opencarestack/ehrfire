@@ -13,6 +13,7 @@ from django.conf import settings
 from django.core import signing
 from django.core.exceptions import RequestDataTooBig
 from django.http import Http404
+from django.urls import reverse
 from django.utils.crypto import salted_hmac
 from ehrfire_core.authorization import Action, AuthorizationRequest, Principal
 from ehrfire_core.authorization.enforcement import AccessDenied
@@ -40,6 +41,8 @@ from rest_framework.renderers import JSONRenderer
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
+
+from . import RELEASE_VERSION
 
 FHIR_MEDIA_TYPE = "application/fhir+json"
 FHIR_BASE = "/fhir/R5"
@@ -118,6 +121,8 @@ class FHIRJSONRenderer(JSONRenderer):
 
 
 def tenant_for_request(request: Request, *, write: bool = False) -> Tenant:
+    if not getattr(request.user, "is_authenticated", False):
+        raise exceptions.NotAuthenticated()
     supplied = request.headers.get("X-EHRFIRE-Tenant-ID", "")
     try:
         tenant_id = uuid.UUID(supplied)
@@ -183,7 +188,13 @@ def parse_if_match(request: Request) -> int:
     return int(matched.group("version"))
 
 
+def fhir_path(request: Request, name: str, **kwargs: str | int) -> str:
+    namespace = request.resolver_match.namespace if request.resolver_match else ""
+    return reverse(f"{namespace}:{name}" if namespace else name, kwargs=kwargs)
+
+
 def version_headers(
+    request: Request,
     resource_type: str,
     logical_id: str,
     version: int,
@@ -192,7 +203,13 @@ def version_headers(
     return {
         "ETag": f'W/"{version}"',
         "Last-Modified": format_datetime(recorded_at, usegmt=True),
-        "Location": f"/fhir/R5/{resource_type}/{logical_id}/_history/{version}",
+        "Location": fhir_path(
+            request,
+            "fhir-resource-version",
+            resource_type=resource_type,
+            logical_id=logical_id,
+            version=version,
+        ),
     }
 
 
@@ -348,11 +365,11 @@ class CapabilityStatementView(FhirAPIView):
                 "fhirVersion": FHIR_VERSION,
                 "software": {
                     "name": "EHRFire",
-                    "version": settings.EHRFIRE_RELEASE_VERSION,
+                    "version": getattr(settings, "EHRFIRE_RELEASE_VERSION", RELEASE_VERSION),
                 },
                 "format": ["application/fhir+json"],
                 "implementation": {
-                    "description": settings.EHRFIRE_BRAND_NAME
+                    "description": getattr(settings, "EHRFIRE_BRAND_NAME", "EHRFire")
                     + " — EHRFire synthetic reference API"
                 },
                 "rest": [
@@ -367,7 +384,7 @@ class CapabilityStatementView(FhirAPIView):
                         },
                         **(
                             {"interaction": [{"code": "batch"}, {"code": "transaction"}]}
-                            if settings.EHRFIRE_BUNDLES_ENABLED is True
+                            if getattr(settings, "EHRFIRE_BUNDLES_ENABLED", False) is True
                             else {}
                         ),
                     }
@@ -403,6 +420,7 @@ class ResourceCollectionView(FhirAPIView):
             response_status=status.HTTP_201_CREATED,
             headers={
                 **version_headers(
+                    request,
                     resource_type,
                     version.resource.logical_id,
                     version.version,
@@ -429,6 +447,7 @@ class ResourceDetailView(FhirAPIView):
                 operation_outcome("deleted", "FHIR resource was deleted"),
                 response_status=status.HTTP_410_GONE,
                 headers=version_headers(
+                    request,
                     resource_type,
                     logical_id,
                     version.version,
@@ -438,6 +457,7 @@ class ResourceDetailView(FhirAPIView):
         return fhir_response(
             resource_json(version),
             headers=version_headers(
+                request,
                 resource_type,
                 logical_id,
                 version.version,
@@ -463,6 +483,7 @@ class ResourceDetailView(FhirAPIView):
         return fhir_response(
             resource_json(version),
             headers=version_headers(
+                request,
                 resource_type,
                 logical_id,
                 version.version,
@@ -485,6 +506,7 @@ class ResourceDetailView(FhirAPIView):
         return Response(
             status=status.HTTP_204_NO_CONTENT,
             headers=version_headers(
+                request,
                 resource_type,
                 logical_id,
                 version.version,
@@ -538,7 +560,12 @@ class ResourceHistoryView(FhirAPIView):
                 "entry": [
                     {
                         "fullUrl": request.build_absolute_uri(
-                            f"/fhir/R5/{resource_type}/{logical_id}"
+                            fhir_path(
+                                request,
+                                "fhir-resource-detail",
+                                resource_type=resource_type,
+                                logical_id=logical_id,
+                            )
                         ),
                         **({} if version.is_deleted else {"resource": resource_json(version)}),
                         "request": {
@@ -599,6 +626,7 @@ class ResourceVersionView(FhirAPIView):
                 operation_outcome("deleted", "FHIR resource version is a deletion tombstone"),
                 response_status=status.HTTP_410_GONE,
                 headers=version_headers(
+                    request,
                     resource_type,
                     logical_id,
                     stored.version,
@@ -608,6 +636,7 @@ class ResourceVersionView(FhirAPIView):
         return fhir_response(
             resource_json(stored),
             headers=version_headers(
+                request,
                 resource_type,
                 logical_id,
                 stored.version,
@@ -657,7 +686,12 @@ def search_response(request, resource_type, values):
         "entry": [
             {
                 "fullUrl": request.build_absolute_uri(
-                    f"{FHIR_BASE}/{resource_type}/{version.resource.logical_id}"
+                    fhir_path(
+                        request,
+                        "fhir-resource-detail",
+                        resource_type=resource_type,
+                        logical_id=version.resource.logical_id,
+                    )
                 ),
                 "resource": resource_json(version),
                 "search": {"mode": "match"},

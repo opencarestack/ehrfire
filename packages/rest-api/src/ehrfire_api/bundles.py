@@ -234,7 +234,7 @@ def error_entry(error):
 
 class BundleView(FhirAPIView):
     def initial(self, request, *args, **kwargs):
-        if settings.EHRFIRE_BUNDLES_ENABLED is not True:
+        if getattr(settings, "EHRFIRE_BUNDLES_ENABLED", False) is not True:
             raise Http404
         return super().initial(request, *args, **kwargs)
 

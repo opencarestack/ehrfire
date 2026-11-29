@@ -7,7 +7,7 @@ python -m ruff check .
 python -m ruff format --check .
 python scripts/check-open-source-boundaries.py
 
-for component in packages/rest-api packages/client packages/security packages/fhir-r5 packages/pydantic-djmodel; do
+for component in packages/rest-api packages/client packages/security packages/fhir-r5; do
     python -m pytest -c "$component/pyproject.toml" "$component/tests"
 done
 

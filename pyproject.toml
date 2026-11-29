@@ -1,0 +1,40 @@
+[project]
+name = "ehrfire-workspace"
+version = "0.1.0"
+requires-python = ">=3.14,<3.15"
+dependencies = []
+
+[tool.poetry]
+package-mode = false
+requires-poetry = "==2.4.1"
+
+[tool.poetry.group.workspace.dependencies]
+ehrfire-api = { path = "apps/api", develop = true }
+ehrfire-core = { path = "packages/ehrfire-core", develop = true }
+ehrfire-client = { path = "packages/client", develop = true }
+ehrfire-security = { path = "packages/security", develop = true }
+ehrfire-fhir-r5 = { path = "packages/fhir-r5", develop = true }
+pydantic-djmodel = { path = "packages/pydantic-djmodel", develop = true }
+
+[dependency-groups]
+dev = [
+  "build>=1.3,<2",
+  "hypothesis>=6.140,<7",
+  "pytest>=8.4,<9",
+  "pytest-django>=4.11,<5",
+  "ruff>=0.12,<1",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+extend-exclude = ["packages/fhir-r5/src/ehrfire_fhir_r5/generated/models.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "DJ", "RUF"]
+ignore = ["S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/migrations/*.py" = ["E501", "RUF012"]
+"**/tests/*.py" = ["S105", "S106"]
+"**/models.py" = ["RUF012"]

@@ -1,0 +1,9 @@
+EMRFire clinical-record platform
+Copyright 2026 EMRFire contributors
+
+This product depends on third-party software distributed under its own terms.
+FHIR specifications and packages retain their applicable HL7/FHIR notices and
+licenses. No official FHIR package artifact is included in this source tree.
+
+HL7 and FHIR are registered trademarks of Health Level Seven International;
+their use here does not imply endorsement.

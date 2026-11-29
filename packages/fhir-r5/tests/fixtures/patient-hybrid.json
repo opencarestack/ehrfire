@@ -1,0 +1,37 @@
+{
+  "resourceType": "Patient",
+  "id": "synthetic-patient",
+  "meta": { "profile": ["http://hl7.org/fhir/StructureDefinition/Patient|5.0.0"] },
+  "active": false,
+  "identifier": [
+    {
+      "system": "https://example.invalid/mrn",
+      "value": "SYNTHETIC-001",
+      "period": { "start": "2020-01-01" }
+    }
+  ],
+  "name": [
+    {
+      "use": "official",
+      "family": "Example",
+      "given": ["Synthetic", null, "Third"],
+      "_given": [
+        null,
+        { "extension": [{ "url": "https://example.invalid/missing-name", "valueCode": "unknown" }] }
+      ]
+    }
+  ],
+  "birthDate": "1980",
+  "_birthDate": {
+    "extension": [{ "url": "https://example.invalid/precision", "valueCode": "year" }]
+  },
+  "deceasedBoolean": false,
+  "text": {
+    "status": "generated",
+    "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>Synthetic example only.</p></div>"
+  },
+  "extension": [{ "url": "https://example.invalid/synthetic-marker", "valueBoolean": true }],
+  "managingOrganization": {
+    "reference": "https://example.invalid/fhir/Organization/synthetic-clinic"
+  }
+}

@@ -1,0 +1,38 @@
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: ehrfire
+      POSTGRES_USER: ehrfire
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a local PostgreSQL password}
+    volumes:
+      - ehrfire-db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "ehrfire", "-d", "ehrfire"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  api:
+    build:
+      context: .
+      dockerfile: infra/api.Dockerfile
+    environment:
+      EHRFIRE_ENV: development
+      DJANGO_DEBUG: "false"
+      EHRFIRE_DATABASE_URL: postgresql://ehrfire:${POSTGRES_PASSWORD}@db:5432/ehrfire
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8001:8000"
+  web:
+    build:
+      context: .
+      dockerfile: infra/web.Dockerfile
+    depends_on:
+      - api
+    ports:
+      - "127.0.0.1:3100:8080"
+
+volumes:
+  ehrfire-db:

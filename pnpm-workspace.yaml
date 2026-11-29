@@ -1,0 +1,6 @@
+packages:
+  - apps/ehrfire-web
+  - packages/ehrfire-client
+
+allowBuilds:
+  esbuild: true

@@ -1,0 +1,11 @@
+:8080 {
+    @fhir path /fhir/*
+    handle @fhir {
+        reverse_proxy api:8000
+    }
+    handle {
+        root * /srv
+        try_files {path} /index.html
+        file_server
+    }
+}

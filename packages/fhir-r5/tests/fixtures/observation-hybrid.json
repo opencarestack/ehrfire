@@ -1,0 +1,14 @@
+{
+  "resourceType": "Observation",
+  "id": "synthetic-observation",
+  "status": "final",
+  "code": {"coding": [{"system": "https://example.invalid/codes", "code": "synthetic-measurement", "display": "Synthetic measurement"}], "text": "Not a clinical test"},
+  "subject": {"reference": "#synthetic-contained", "display": "Synthetic example"},
+  "contained": [{"resourceType": "Patient", "id": "synthetic-contained", "name": [{"family": "Contained", "given": ["Synthetic"]}]}],
+  "effectiveDateTime": "2020-01-02T12:34:56.1200-04:00",
+  "valueQuantity": {"value": 1234567890.123456789012345678900, "unit": "synthetic unit", "system": "https://example.invalid/units", "code": "synthetic"},
+  "component": [{"code": {"text": "Synthetic part"}, "valueBoolean": false}, {"code": {"text": "Extension-only part"}, "_valueString": {"extension": [{"url": "https://example.invalid/absent", "valueCode": "unknown"}]}}],
+  "derivedFrom": [{"reference": "Observation/synthetic-source/_history/2"}, {"identifier": {"system": "https://example.invalid/external", "value": "synthetic-key"}}],
+  "hasMember": [{"reference": "urn:uuid:12345678-1234-4234-8234-123456789abc"}],
+  "extension": [{"url": "https://example.invalid/source", "valueReference": {"reference": "Patient/synthetic-patient"}}]
+}

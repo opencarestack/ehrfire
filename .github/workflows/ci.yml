@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: ehrfire_ci
+          POSTGRES_USER: ehrfire
+          POSTGRES_PASSWORD: ehrfire-ci-${{ github.run_id }}-${{ github.run_attempt }}
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ehrfire -d ehrfire_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - run: python -m pip install poetry==2.4.1
+      - run: poetry install --no-root
+      - run: bash scripts/check-python.sh
+        env:
+          EHRFIRE_TEST_DATABASE_URL: postgresql://ehrfire:ehrfire-ci-${{ github.run_id }}-${{ github.run_attempt }}@127.0.0.1:5432/ehrfire_ci
+          EHRFIRE_SECURITY_TEST_DATABASE_URL: postgresql://ehrfire:ehrfire-ci-${{ github.run_id }}-${{ github.run_attempt }}@127.0.0.1:5432/ehrfire_ci
+
+  frontend:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.18.0"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+
+  containers:
+    runs-on: ubuntu-24.04
+    env:
+      POSTGRES_PASSWORD: ehrfire-ci-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose config --quiet
+      - run: docker compose build
+      - run: docker compose up -d --wait db
+      - run: docker compose run --rm api python /app/manage.py migrate --noinput
+      - run: docker compose up -d
+      - run: curl --retry 20 --retry-delay 2 --retry-all-errors --fail http://127.0.0.1:3100/fhir/R5/metadata
+      - if: always()
+        run: docker compose down --volumes

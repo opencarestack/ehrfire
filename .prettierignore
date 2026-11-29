@@ -1,0 +1,25 @@
+node_modules
+dist
+coverage
+htmlcov
+.github
+*.yaml
+*.yml
+pnpm-lock.yaml
+
+# Byte-canonical EHRFire outputs: scripts/check-python.sh runs each owning generator --check.
+# Keep these exact paths; hand-maintained JSON and fixtures remain formatted.
+# scripts/generate-api-contracts.py
+apps/api/src/ehrfire_api/schemas/openapi-v1.json
+packages/client/src/ehrfire_client/schemas/openapi-v1.json
+packages/ehrfire-client/src/schema.ts
+# scripts/generate-event-schema.py
+packages/ehrfire-core/src/ehrfire_core/schemas/resource-change-v1.json
+packages/ehrfire-core/src/ehrfire_core/schemas/resource-change-v2.json
+# scripts/generate-support-matrix.py
+packages/fhir-r5/src/ehrfire_fhir_r5/resource-support.json
+# packages/fhir-r5/scripts/generate_django_spike.py
+packages/fhir-r5/src/ehrfire_fhir_r5/generated/manifest.json
+
+# Wire-fidelity fixture: trailing decimal zeros are intentional and tested by test_hybrid.py.
+packages/fhir-r5/tests/fixtures/observation-hybrid.json

@@ -1,5 +1,18 @@
 # pydantic-djmodel
 
+To discover a package's Pydantic classes during Django startup, add this to an
+installed Django app's `models.py`:
+
+```python
+from pydantic_djmodel import register_models
+
+register_models(globals(), "my_schemas", app_label="my_app")
+```
+
+The registry reads models defined in the module and its immediate child modules.
+Pass `exclude=["SomeModel", "my_schemas.details.OtherModel"]` to omit definitions.
+Run Django's `makemigrations` as usual after changing the source package.
+
 MIT build-time compiler from Pydantic v2 model graphs to **checked-in** Django
 models. This temporary workspace copy retains the original OSL Incubator
 provenance in [UPSTREAM.md](UPSTREAM.md). No domain, application, or jurisdiction

@@ -15,7 +15,7 @@ from pydantic import BaseModel
 
 from ._version import VERSION
 from .codec import encode
-from .ir import TypeIR, model_graph
+from .ir import ModelResolver, TypeIR, model_graph
 from .naming import stable_identifier, validate_identifier
 from .profiles import FieldMapping, get_profile
 from .strategies import FieldOverride, UnknownTypeStrategy
@@ -145,7 +145,7 @@ def _scalar(
             raise ValueError(f"{path}: no scalar mapping for {node.kind}")
         field_type = native[node.kind]
     enforced = {
-        k: encode(v)
+        k: v if k == "pattern" and isinstance(v, dict) else encode(v)
         for k, v in constraints.items()
         if k in {"gt", "ge", "lt", "le", "multiple_of", "min_length", "max_length", "pattern"}
     }
@@ -158,7 +158,12 @@ def _scalar(
 
 
 def generate_django_module(
-    models: Sequence[type[BaseModel]], config: GenerationConfig
+    models: Sequence[type[BaseModel]],
+    config: GenerationConfig,
+    *,
+    resolve_model: ModelResolver | None = None,
+    reserved_field_prefix: str | None = None,
+    child_model_prefix: str = "",
 ) -> GeneratedModule:
     if not models:
         raise ValueError("At least one Pydantic model is required")
@@ -171,7 +176,7 @@ def generate_django_module(
     app = config.app_label or config.module_name.split(".")[0]
     validate_identifier(app, path="app_label", model=True)
     profile = get_profile(config.mapping_profile)
-    irs = model_graph(models)
+    irs = model_graph(models, resolve_model=resolve_model)
     by_id = {model.identity: model for model in irs}
     names = set()
     for model in irs:
@@ -218,10 +223,18 @@ def generate_django_module(
         return lines
 
     for model in irs:
+        relation_ids = {f"{f.target_name}_id" for f in model.fields if f.kind == "model"}
+        target_names = {}
         used = set()
         for f in model.fields:
-            override = config.field_overrides.get(f"{model.identity}.{f.source_name}")
-            target = override.target_name if override and override.target_name else f.target_name
+            path = f"{model.identity}.{f.source_name}"
+            override = config.field_overrides.get(path)
+            target = f.target_name
+            if override and override.target_name:
+                target = override.target_name
+            elif reserved_field_prefix is not None:
+                target = _django_field_name(target, reserved_field_prefix, relation_ids)
+            target_names[f.source_name] = target
             validate_identifier(target, path=f"{model.identity}.{f.source_name}")
             if target in used:
                 raise ValueError(f"{model.identity}: Generated field-name collision: {target}")
@@ -234,11 +247,7 @@ def generate_django_module(
         for original in model.fields:
             path = f"{model.identity}.{original.source_name}"
             override = config.field_overrides.get(path)
-            f = (
-                replace(original, target_name=override.target_name)
-                if override and override.target_name
-                else original
-            )
+            f = replace(original, target_name=target_names[original.source_name])
             if override and override.django_field:
                 try:
                     expression = ast.parse(override.django_field, mode="eval")
@@ -348,7 +357,8 @@ def generate_django_module(
                     raise ValueError(f"{path}: ordered strategy requires a typed list")
                 item = f.type_ir.children[0]
                 child_name = (
-                    model.target_name
+                    child_model_prefix
+                    + model.target_name
                     + "".join(part.title() for part in f.target_name.split("_"))
                     + "Item"
                 )
@@ -433,3 +443,13 @@ def generate_django_module(
         "binding_sha256": _hash(binding),
     }
     return GeneratedModule(source, manifest, digest)
+
+
+def _django_field_name(name: str, prefix: str, relation_ids: set[str]) -> str:
+    if name in relation_ids:
+        return f"{prefix}_{name}"
+    try:
+        validate_identifier(name, path="field name")
+    except ValueError:
+        return f"{prefix}_{name}"
+    return name

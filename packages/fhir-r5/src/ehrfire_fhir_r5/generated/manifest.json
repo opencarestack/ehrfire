@@ -1,6 +1,6 @@
 {
   "activation": "uninstalled-experiment",
-  "binding_sha256": "e063e80a867c6a9818ef26f8752523f5174686b635fdab030f1efca10d7473cd",
+  "binding_sha256": "40670dd6c44aaab4c3fadaabf44085a7eb2da58dd0a35e672cb1e96bba78c12b",
   "configuration": {
     "app_label": "ehrfire_r5_projection",
     "field_overrides": {},
@@ -370,17 +370,17 @@
           "Patient",
           "Observation"
         ],
-        "sha256": "b77e67979d588a72008654b810a949947d4e2667853e2b3649e931d88b375473",
+        "sha256": "c08a0f4497983654148dba39d47f2a2a07e73e597cd83edb33bac1e2efacf401",
         "versions": {
-          "fhir-core": "1.1.5",
-          "fhir.resources": "8.2.0",
-          "pydantic": "2.13.4"
+          "fhir-core": "1.1.12",
+          "fhir.resources": "8.3.0",
+          "pydantic": "2.14.4"
         }
       }
     },
     "unknown_type_strategy": "error"
   },
-  "configuration_sha256": "2c6918af2862d9abbe843c61576944b56641b4ddee5f15c936664219085bead7",
+  "configuration_sha256": "a5035bcb3fc42d7bee72c9a1c26b631d5027032dc62fc4c84e63dcb7831cb7ef",
   "conformance": "not-established",
   "extra_constraints": {
     "ObservationComponentProjection": [
@@ -402,10 +402,10 @@
   "hybrid": {
     "accepted_inputs": false,
     "artifact_integrity": null,
-    "fhir_models_version": "8.2.0",
-    "policy_sha256": "b77e67979d588a72008654b810a949947d4e2667853e2b3649e931d88b375473"
+    "fhir_models_version": "8.3.0",
+    "policy_sha256": "c08a0f4497983654148dba39d47f2a2a07e73e597cd83edb33bac1e2efacf401"
   },
-  "input_schema_sha256": "590f8b5b3874f484d51865dacc492b83b2ce940ab8eda58d82facfc078952d91",
+  "input_schema_sha256": "a4a4f09749a629228738f7397ac1315d17007570a51ca3eb40b39f43845f468a",
   "mapping_profile": {
     "name": "fhir_hybrid",
     "version": "1.0.0"
@@ -674,9 +674,7 @@
           "config",
           {
             "extra": "forbid",
-            "populate_by_name": true,
-            "validate_by_alias": true,
-            "validate_by_name": true
+            "populate_by_name": true
           }
         ]
       ],
@@ -918,9 +916,7 @@
           "config",
           {
             "extra": "forbid",
-            "populate_by_name": true,
-            "validate_by_alias": true,
-            "validate_by_name": true
+            "populate_by_name": true
           }
         ]
       ],
@@ -1379,9 +1375,7 @@
           "config",
           {
             "extra": "forbid",
-            "populate_by_name": true,
-            "validate_by_alias": true,
-            "validate_by_name": true
+            "populate_by_name": true
           }
         ]
       ],
@@ -1653,9 +1647,7 @@
           "config",
           {
             "extra": "forbid",
-            "populate_by_name": true,
-            "validate_by_alias": true,
-            "validate_by_name": true
+            "populate_by_name": true
           }
         ]
       ],
@@ -2021,9 +2013,7 @@
           "config",
           {
             "extra": "forbid",
-            "populate_by_name": true,
-            "validate_by_alias": true,
-            "validate_by_name": true
+            "populate_by_name": true
           }
         ]
       ],
@@ -2488,9 +2478,7 @@
           "config",
           {
             "extra": "forbid",
-            "populate_by_name": true,
-            "validate_by_alias": true,
-            "validate_by_name": true
+            "populate_by_name": true
           }
         ]
       ],
@@ -3097,9 +3085,7 @@
           "config",
           {
             "extra": "forbid",
-            "populate_by_name": true,
-            "validate_by_alias": true,
-            "validate_by_name": true
+            "populate_by_name": true
           }
         ]
       ],
@@ -3817,9 +3803,7 @@
           "config",
           {
             "extra": "forbid",
-            "populate_by_name": true,
-            "validate_by_alias": true,
-            "validate_by_name": true
+            "populate_by_name": true
           }
         ]
       ],
@@ -4454,9 +4438,7 @@
           "config",
           {
             "extra": "forbid",
-            "populate_by_name": true,
-            "validate_by_alias": true,
-            "validate_by_name": true
+            "populate_by_name": true
           }
         ]
       ],
@@ -5366,18 +5348,18 @@
         "Patient",
         "Observation"
       ],
-      "sha256": "b77e67979d588a72008654b810a949947d4e2667853e2b3649e931d88b375473",
+      "sha256": "c08a0f4497983654148dba39d47f2a2a07e73e597cd83edb33bac1e2efacf401",
       "versions": {
-        "fhir-core": "1.1.5",
-        "fhir.resources": "8.2.0",
-        "pydantic": "2.13.4"
+        "fhir-core": "1.1.12",
+        "fhir.resources": "8.3.0",
+        "pydantic": "2.14.4"
       }
     }
   },
-  "source_sha256": "dcf150cf1c8eb8538475f0b791a40d5bd6b8a8e633f30284517a05b2ed2759af",
+  "source_sha256": "71adcdcd1ff3188bffbd7968a1801edd1ee0a2413dffbb1b92c71d0e865e0acf",
   "versions": {
-    "django": "6.0.5",
-    "pydantic": "2.13.4",
-    "python": "3.14.6"
+    "django": "6.0.10",
+    "pydantic": "2.14.4",
+    "python": "3.14.10"
   }
 }

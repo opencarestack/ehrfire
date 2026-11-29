@@ -32,16 +32,6 @@ jobs:
           python-version: "3.14"
       - run: python -m pip install poetry==2.4.1
       - run: poetry install --no-root
-      - name: Generate current diagnostic projection artifacts
-        if: github.event_name == 'pull_request' && github.head_ref == 'embed-rest-api-in-monorepo'
-        run: python packages/fhir-r5/scripts/generate_django_spike.py --diagnostic
-      - uses: actions/upload-artifact@v4
-        if: github.event_name == 'pull_request' && github.head_ref == 'embed-rest-api-in-monorepo'
-        with:
-          name: ehrfire-fhir-diagnostics
-          path: |
-            packages/fhir-r5/src/ehrfire_fhir_r5/generated/models.py
-            packages/fhir-r5/src/ehrfire_fhir_r5/generated/manifest.json
       - run: bash scripts/check-python.sh
         env:
           EHRFIRE_TEST_DATABASE_URL: postgresql://ehrfire:ehrfire-ci-${{ github.run_id }}-${{ github.run_attempt }}@127.0.0.1:5432/ehrfire_ci

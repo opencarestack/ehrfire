@@ -11,7 +11,8 @@ from typing import Any
 from fhir.resources import get_fhir_model_class
 from pydantic import BaseModel, ValidationError
 
-from .catalog import REPOSITORY_TYPES, VALIDATION_TYPES
+from .catalog import REPOSITORY_TYPES, REST_TYPES, VALIDATION_TYPES
+from .discovery import registered_schemas
 from .profiles import DEFAULT_REGISTRY, ProfileRegistry, ProfileRejected
 
 FHIR_VERSION = "5.0.0"
@@ -23,6 +24,13 @@ RESOURCE_MODELS: dict[str, type[BaseModel]] = {
 CANDIDATE_MODELS: dict[str, type[BaseModel]] = {
     kind: get_fhir_model_class(kind) for kind in VALIDATION_TYPES
 }
+
+
+def rest_resource_models() -> dict[str, type[BaseModel]]:
+    """Select registered schemas the record store currently serves through REST."""
+    available = registered_schemas()
+    supported = ((kind, RESOURCE_MODELS[kind]) for kind in REST_TYPES)
+    return {kind: model for kind, model in supported if model in available}
 
 
 class InvalidFHIRResource(ValueError):

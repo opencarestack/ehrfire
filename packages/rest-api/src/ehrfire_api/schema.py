@@ -13,7 +13,7 @@ class OpenAPIView(FhirAPIView):
     include_workload = True
 
     def get(self, request):
-        document = openapi()
+        document = openapi(include_resource_schemas=True)
         path = fhir_path(request, "fhir-bundle")
         document["servers"] = [{"url": path.removesuffix(FHIR_BASE) or "/"}]
         schemes = document["components"]["securitySchemes"]

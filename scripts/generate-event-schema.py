@@ -13,7 +13,7 @@ args = parser.parse_args()
 for version in ("1.0.0", "2.0.0"):
     target = (
         Path(__file__).resolve().parents[1]
-        / f"packages/ehrfire-core/src/ehrfire_core/schemas/resource-change-v{version[0]}.json"
+        / f"packages/ehrfire-models/src/ehrfire_core/schemas/resource-change-v{version[0]}.json"
     )
     expected = json.dumps(event_schema(version), indent=2, sort_keys=True) + "\n"
     if args.check:

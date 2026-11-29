@@ -1,4 +1,4 @@
-# ehrfire-fhir-r5 source release boundary
+# ehrfire-models source release boundary
 
 Version metadata `0.1.0` is unreleased. The source remains Apache-2.0
 with `LICENSE`/`NOTICE` preserved in each distribution. No public release or
@@ -7,7 +7,7 @@ production support is enabled.
 After declared dependencies are available in a public-only extracted workspace:
 
 ```bash
-(cd packages/fhir-r5 && python -m build)
+(cd packages/ehrfire-models && python -m build)
 ```
 
 Build from the extracted workspace root; local sibling package dependencies must

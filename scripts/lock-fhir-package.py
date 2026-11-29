@@ -11,10 +11,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "packages" / "fhir-r5" / "src"))
+sys.path.insert(0, str(ROOT / "packages" / "ehrfire-models" / "src"))
 from ehrfire_fhir_r5.artifacts import inspect_archive, read_json, verify_archive  # noqa: E402
 
-LOCK_PATH = ROOT / "packages" / "fhir-r5" / "fhir-package-lock.json"
+LOCK_PATH = ROOT / "packages" / "ehrfire-models" / "fhir-package-lock.json"
 SOURCE_URL = "https://packages.fhir.org/hl7.fhir.r5.core/5.0.0"
 
 

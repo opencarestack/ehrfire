@@ -14,7 +14,7 @@ packages/rest-api/src/ehrfire_api/schemas/openapi-v1.json
 packages/client/src/ehrfire_client/schemas/openapi-v1.json
 packages/ehrfire-client/src/schema.ts
 # scripts/generate-event-schema.py
-packages/ehrfire-core/src/ehrfire_core/schemas/resource-change-v1.json
-packages/ehrfire-core/src/ehrfire_core/schemas/resource-change-v2.json
+packages/ehrfire-models/src/ehrfire_core/schemas/resource-change-v1.json
+packages/ehrfire-models/src/ehrfire_core/schemas/resource-change-v2.json
 # scripts/generate-support-matrix.py
-packages/fhir-r5/src/ehrfire_fhir_r5/resource-support.json
+packages/ehrfire-models/src/ehrfire_fhir_r5/resource-support.json

@@ -1,8 +1,9 @@
 # Embed EHRFire in a Django project
 
-Use `ehrfire-core` to install the models and call the policy-enforcing
-repository services from Python. Add both EHRFire apps to the host's
-`INSTALLED_APPS`:
+Install `ehrfire-models` for the Django apps and policy-enforcing repository.
+An independent install currently needs `pydantic-djmodel` from the GitHub revision
+in the workspace's [pyproject.toml](../pyproject.toml). Add both record store
+apps to the host's `INSTALLED_APPS`.
 
 ```python
 INSTALLED_APPS += ["ehrfire_core.tenancy", "ehrfire_core.fhir_store"]
@@ -10,6 +11,8 @@ INSTALLED_APPS += ["ehrfire_core.tenancy", "ehrfire_core.fhir_store"]
 
 Run the host's `python manage.py migrate`. The EHRFire migrations use the host's
 `AUTH_USER_MODEL` and keep the `emrfire_tenancy` and `emrfire_fhir_store` app labels.
+For projects that also need schema-derived R5 tables, see the
+[models package guide](../packages/ehrfire-models/README.md#install-schema-derived-django-models).
 
 Install `ehrfire-api` for HTTP access and add `rest_framework` to the host's
 `INSTALLED_APPS`. Mount the FHIR routes at a prefix of your choice:

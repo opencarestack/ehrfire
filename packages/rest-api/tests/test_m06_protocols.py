@@ -506,9 +506,61 @@ def test_openapi_is_public_current_and_documents_inactive_intents():
 
     response = APIClient().get("/fhir/R5/openapi.json")
     assert response.status_code == 200
-    assert response.json() == openapi()
+    assert response.json() == openapi(include_resource_schemas=True)
+    schemas = response.json()["components"]["schemas"]
+    assert {"$ref": "#/components/schemas/R5Observation"} in schemas["FHIRResource"]["oneOf"]
+    observation = schemas["R5Observation"]
+    assert observation["properties"]["resourceType"] == {"const": "Observation"}
+    assert {"code", "resourceType"} <= set(observation["required"])
+    assert "effectiveDateTime" in observation["properties"]
     assert response.json()["paths"]["/fhir/R5"]["post"]["x-ehrfire-default-disabled"]
     assert not any("grant" in path or "proposed" in path for path in response.json()["paths"])
+
+
+def test_excluded_resource_is_removed_from_api_contract_and_bundle(client, settings):
+    settings.EHRFIRE_R5_EXCLUDE_MODELS = ("fhir.resources.observation.Observation",)
+    settings.EHRFIRE_BUNDLES_ENABLED = True
+
+    assert client.get("/fhir/R5/Observation").status_code == 404
+    metadata = client.get("/fhir/R5/metadata").json()
+    assert {entry["type"] for entry in metadata["rest"][0]["resource"]} == {"Patient", "Encounter"}
+    contract = client.get("/fhir/R5/openapi.json").json()
+    assert "R5Observation" not in contract["components"]["schemas"]
+    resource_enum = contract["paths"]["/fhir/R5/{resource_type}"]["parameters"][0]["schema"]["enum"]
+    assert resource_enum == ["Patient", "Encounter"]
+
+    response = client.post(
+        "/fhir/R5",
+        {
+            "resourceType": "Bundle",
+            "type": "transaction",
+            "entry": [{"request": {"method": "GET", "url": "Observation/synthetic"}}],
+        },
+        format="json",
+    )
+    assert response.status_code == 400
+
+
+def test_an_updated_resource_schema_changes_live_openapi_and_validation(client, monkeypatch):
+    from ehrfire_fhir_r5 import registry
+    from pydantic import create_model
+
+    patient = registry.RESOURCE_MODELS["Patient"]
+    updated = create_model("Patient", __base__=patient, syntheticField=(str | None, None))
+    discovered = registry.registered_schemas() | {updated}
+    monkeypatch.setattr(registry, "registered_schemas", lambda: discovered)
+    monkeypatch.setitem(registry.RESOURCE_MODELS, "Patient", updated)
+
+    contract = client.get("/fhir/R5/openapi.json").json()
+    fields = contract["components"]["schemas"]["R5Patient"]["properties"]
+    assert "syntheticField" in fields
+
+    resource = {"resourceType": "Patient", "id": "synthetic-schema", "syntheticField": "example"}
+    response = client.post(
+        "/fhir/R5/Patient", resource, format="json", HTTP_IDEMPOTENCY_KEY="synthetic-schema"
+    )
+    assert response.status_code == 201
+    assert response.json()["syntheticField"] == "example"
 
 
 @pytest.mark.parametrize(

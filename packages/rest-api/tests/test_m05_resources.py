@@ -36,7 +36,7 @@ from test_kernel_evidence import kernel as kernel
 FIXTURES = json.loads(
     (
         Path(__file__).resolve().parents[3]
-        / "packages/fhir-r5/tests/fixtures/m05-resource-candidates.json"
+        / "packages/ehrfire-models/tests/fixtures/m05-resource-candidates.json"
     ).read_text()
 )
 BY_TYPE = {item["resourceType"]: item for item in FIXTURES}

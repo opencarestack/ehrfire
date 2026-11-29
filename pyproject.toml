@@ -10,10 +10,9 @@ requires-poetry = "==2.4.1"
 
 [tool.poetry.group.workspace.dependencies]
 ehrfire-api = { path = "packages/rest-api", develop = true, extras = ["standalone"] }
-ehrfire-core = { path = "packages/ehrfire-core", develop = true }
+ehrfire-models = { path = "packages/ehrfire-models", develop = true }
 ehrfire-client = { path = "packages/client", develop = true }
 ehrfire-security = { path = "packages/security", develop = true }
-ehrfire-fhir-r5 = { path = "packages/fhir-r5", develop = true }
 pydantic-djmodel = { git = "https://github.com/opencarestack/pydantic-djmodel.git", rev = "2be5717bd684c986fd4d29494d92a5f26ae0f5f1" }
 
 [dependency-groups]

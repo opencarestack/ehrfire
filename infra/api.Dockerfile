@@ -1,11 +1,14 @@
 FROM python:3.14-slim
 
 WORKDIR /app
-COPY packages/fhir-r5 /build/fhir-r5
-COPY packages/ehrfire-core /build/ehrfire-core
+COPY pyproject.toml /build/workspace.toml
+COPY packages/ehrfire-models /build/models
 COPY packages/security /build/security
 COPY packages/rest-api /build/api
-RUN python -m pip install --no-cache-dir /build/fhir-r5 /build/ehrfire-core /build/security "/build/api[standalone]" \
+RUN PYDANTIC_DJMODEL_REV="$(python -c 'import tomllib; print(tomllib.load(open("/build/workspace.toml", "rb"))["tool"]["poetry"]["group"]["workspace"]["dependencies"]["pydantic-djmodel"]["rev"])')" \
+    && python -m pip install --no-cache-dir \
+        "https://github.com/opencarestack/pydantic-djmodel/archive/${PYDANTIC_DJMODEL_REV}.tar.gz" \
+        /build/models /build/security "/build/api[standalone]" \
     && useradd --create-home --uid 10001 ehrfire
 COPY apps/api/manage.py .
 USER ehrfire

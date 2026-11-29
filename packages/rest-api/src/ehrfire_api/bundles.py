@@ -6,7 +6,6 @@ Create retries use stable fullUrl UUIDs; stale update/delete retries conflict.
 
 import copy
 import re
-from dataclasses import replace
 from uuid import UUID
 
 from django.conf import settings
@@ -16,9 +15,8 @@ from ehrfire_core.authorization.enforcement import AccessDenied
 from ehrfire_core.fhir_store import services
 from ehrfire_core.representation import resource_json
 from ehrfire_core.transactions import atomic_repository
-from ehrfire_fhir_r5.catalog import REST_TYPES
 from ehrfire_fhir_r5.hybrid.policy import reference_inventory
-from ehrfire_fhir_r5.registry import RESOURCE_MODELS, InvalidFHIRResource
+from ehrfire_fhir_r5.registry import InvalidFHIRResource, rest_resource_models
 from rest_framework.exceptions import APIException
 
 from .fhir import (
@@ -30,9 +28,7 @@ from .fhir import (
     tenant_for_request,
 )
 
-URL = re.compile(
-    r"(Patient|Encounter|Observation)(?:/([A-Za-z0-9.-]{1,64})(?:/_history/([1-9][0-9]*))?)?\Z"
-)
+URL = re.compile(r"([A-Za-z][A-Za-z0-9]*)(?:/([A-Za-z0-9.-]{1,64})(?:/_history/([1-9][0-9]*))?)?\Z")
 
 
 def invalid():
@@ -56,7 +52,8 @@ def prepare(entry):
             raise invalid()
         kind, logical_id, version = match.groups()
         method = request["method"]
-        if kind not in REST_TYPES or method not in {"GET", "POST", "PUT", "DELETE"}:
+        model = rest_resource_models().get(kind)
+        if model is None or method not in {"GET", "POST", "PUT", "DELETE"}:
             raise invalid()
         payload = copy.deepcopy(entry.get("resource"))
         full_url = entry.get("fullUrl")
@@ -83,7 +80,7 @@ def prepare(entry):
                 or payload.get("id") != logical_id
             ):
                 raise invalid()
-            RESOURCE_MODELS[kind].model_validate(payload)
+            model.model_validate(payload)
         elif payload is not None:
             raise invalid()
         expected = None
@@ -159,7 +156,7 @@ def resolve_urns(entries, *, batch=False):
     return order
 
 
-def execute(entry, tenant, template):
+def execute(entry, tenant, request):
     method, kind, logical_id = entry["method"], entry["kind"], entry["id"]
     action = {
         "POST": Action.CREATE,
@@ -170,12 +167,8 @@ def execute(entry, tenant, template):
     arguments = {
         "tenant": tenant,
         "resource_type": kind,
-        "authorization": replace(
-            template,
-            action=action,
-            resource_type=kind,
-            logical_id=logical_id,
-            version=entry["version"],
+        "authorization": authorization_for_request(
+            request, action, kind, logical_id, version=entry["version"]
         ),
     }
     if method == "POST":
@@ -252,14 +245,13 @@ class BundleView(FhirAPIView):
         ):
             raise invalid()
         tenant = tenant_for_request(request)
-        template = authorization_for_request(request, Action.SEARCH, "Patient")
         output = [None] * len(payload["entry"])
         if payload["type"] == "transaction":
             entries = [prepare(entry) for entry in payload["entry"]]
             order = resolve_urns(entries)
             with atomic_repository():
                 for index in order:
-                    output[index] = execute(entries[index], tenant, template)
+                    output[index] = execute(entries[index], tenant, request)
                     if int(output[index]["response"]["status"]) >= 400:
                         # A tombstone read is not a successful transaction entry.
                         raise DeletedEntry()
@@ -293,7 +285,7 @@ class BundleView(FhirAPIView):
                     ):
                         raise invalid()
                     with atomic_repository():
-                        output[index] = execute(entry, tenant, template)
+                        output[index] = execute(entry, tenant, request)
                 except Exception as error:
                     output[index] = error_entry(error)
         return fhir_response(

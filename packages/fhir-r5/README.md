@@ -35,11 +35,15 @@ FHIR conformance from Pydantic validation, synthetic fixtures or a metadata chec
 ## Install schema-derived Django models
 
 Install `ehrfire-fhir-r5[projections]` and add `ehrfire_fhir_r5.orm` to
-`INSTALLED_APPS`. The app discovers the installed R5 Pydantic models and their
-concrete field relationships during Django startup. `Reference` fields refer to
-the FHIR reference value model. Polymorphic values, including `contained`, and
-FHIR extension fields use JSON. Django keeps its own primary key and maps the
-FHIR ID to `fhir_id`.
+`INSTALLED_APPS`. The workspace installs the external `pydantic-djmodel`
+dependency from the GitHub revision pinned in [pyproject.toml](../../pyproject.toml).
+For an independent installation, install `pydantic-djmodel` from that revision
+until a PyPI release includes the registry and compiler APIs.
+
+The app calls the library's `register()` function with the installed
+`fhir.resources` package. Single-target FHIR references become Django
+relationships. Polymorphic references and embedded FHIR data use JSON.
+Django keeps its own primary key and maps the FHIR ID to `pydantic_id`.
 
 For a reusable installation, create a migrations package in the Django project
 and configure `MIGRATION_MODULES = {"ehrfire_r5_models": "myproject.fhir_migrations"}`.

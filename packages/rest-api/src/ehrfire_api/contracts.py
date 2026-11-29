@@ -1,6 +1,8 @@
-"""Versioned bounded API contract source; not duplicate full FHIR model schemas."""
+"""Versioned API contracts and live schemas derived from installed R5 models."""
 
-from ehrfire_fhir_r5.catalog import REST_TYPES
+import re
+
+from ehrfire_fhir_r5.registry import rest_resource_models
 
 VERSION = "1.0.0"
 
@@ -23,14 +25,13 @@ def array(items, maximum=20):
     return {"type": "array", "items": items, "minItems": 1, "maxItems": maximum}
 
 
-def schemas():
+def schemas(resource_type, bundle_types):
     string = {"type": "string", "minLength": 1, "maxLength": 256}
     identifier = {"type": "string", "pattern": r"^[A-Za-z0-9.-]{1,64}$"}
     uuid = {"type": "string", "format": "uuid"}
     number = {"type": "integer", "minimum": 1, "maximum": 2147483647}
     timestamp = {"type": "string", "format": "date-time"}
     digest = {"type": "string", "pattern": "^[0-9a-f]{64}$"}
-    resource_type = {"type": "string", "enum": list(REST_TYPES)}
     resource_ref = {"resource_type": resource_type, "logical_id": identifier, "version": number}
     return {
         "FHIRResource": obj(
@@ -111,7 +112,7 @@ def schemas():
                 "url": {
                     "type": "string",
                     "pattern": (
-                        r"^(Patient|Encounter|Observation)"
+                        rf"^({bundle_types})"
                         r"(/[A-Za-z0-9.-]{1,64}(/_history/[1-9][0-9]*)?)?$"
                     ),
                 },
@@ -184,7 +185,31 @@ def schemas():
     }
 
 
-def openapi():
+def _resource_schemas(components, resource_models):
+    resources = []
+    for resource_type, model in resource_models.items():
+        name = f"R5{resource_type}"
+        schema = model.model_json_schema(ref_template=f"#/components/schemas/{name}_{{model}}")
+        for definition, value in schema.pop("$defs", {}).items():
+            components[f"{name}_{definition}"] = value
+        schema["properties"]["resourceType"] = {"const": resource_type}
+        schema.setdefault("required", []).append("resourceType")
+        components[name] = schema
+        resources.append(ref(name))
+    if resources:
+        components["FHIRResource"] = {"oneOf": resources}
+
+
+def openapi(*, include_resource_schemas=False):
+    resource_models = rest_resource_models()
+    resource_type = (
+        {"type": "string", "enum": list(resource_models)} if resource_models else {"not": {}}
+    )
+    bundle_types = "|".join(map(re.escape, resource_models)) or "(?!)"
+    components = schemas(resource_type, bundle_types)
+    if include_resource_schemas:
+        _resource_schemas(components, resource_models)
+
     def operation(
         name,
         *,
@@ -285,7 +310,7 @@ def openapi():
         },
     }
     path_parameters = {
-        "resource_type": {"type": "string", "enum": list(REST_TYPES)},
+        "resource_type": resource_type,
         "logical_id": {"type": "string", "pattern": "^[A-Za-z0-9.-]{1,64}$"},
         "version": {"type": "integer", "minimum": 1, "maximum": 2147483647},
     }
@@ -365,7 +390,7 @@ def openapi():
         "x-ehrfire-request-byte-limit": 1048576,
         "x-ehrfire-clinical-approved": False,
         "components": {
-            "schemas": schemas(),
+            "schemas": components,
             "securitySchemes": {
                 "browserSession": {
                     "type": "apiKey",

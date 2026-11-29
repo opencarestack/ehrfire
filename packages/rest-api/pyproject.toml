@@ -9,7 +9,7 @@ requires-python = ">=3.14,<3.15"
 dependencies = [
   "Django>=6.0.8,<6.1",
   "djangorestframework>=3.16,<3.17",
-  "ehrfire-core",
+  "ehrfire-models",
 ]
 
 [project.optional-dependencies]

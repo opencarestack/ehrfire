@@ -12,7 +12,7 @@ parser.add_argument("--check", action="store_true")
 args = parser.parse_args()
 target = (
     Path(__file__).resolve().parents[1]
-    / "packages/fhir-r5/src/ehrfire_fhir_r5/resource-support.json"
+    / "packages/ehrfire-models/src/ehrfire_fhir_r5/resource-support.json"
 )
 expected = json.dumps(support_matrix(), indent=2, sort_keys=True) + "\n"
 if args.check:

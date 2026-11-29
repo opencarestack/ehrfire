@@ -33,7 +33,8 @@ from ehrfire_core.fhir_store.services import (
 from ehrfire_core.representation import resource_json
 from ehrfire_core.tenancy.models import Tenant, TenantMembership
 from ehrfire_fhir_r5 import FHIR_VERSION, InvalidFHIRResource
-from ehrfire_fhir_r5.catalog import REST_TYPES, SEARCH_PARAMETERS
+from ehrfire_fhir_r5.catalog import SEARCH_PARAMETERS
+from ehrfire_fhir_r5.registry import rest_resource_models
 from rest_framework import exceptions, status
 from rest_framework.parsers import FormParser, JSONParser
 from rest_framework.permissions import AllowAny
@@ -221,7 +222,7 @@ class FhirAPIView(APIView):
 
     def initial(self, request, *args, **kwargs):
         kind = kwargs.get("resource_type")
-        if kind is not None and kind not in REST_TYPES:
+        if kind is not None and kind not in rest_resource_models():
             raise Http404
         logical_id = kwargs.get("logical_id")
         if logical_id is not None and re.fullmatch(r"[A-Za-z0-9.-]{1,64}", logical_id) is None:
@@ -327,7 +328,7 @@ class CapabilityStatementView(FhirAPIView):
 
     def get(self, request: Request) -> Response:
         resources = []
-        for resource_type in sorted(REST_TYPES):
+        for resource_type in sorted(rest_resource_models()):
             search_parameters = SEARCH_PARAMETERS[resource_type].items()
             resources.append(
                 {

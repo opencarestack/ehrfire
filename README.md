@@ -42,7 +42,7 @@ clinical use.
 
 | Component                                | Directory                                                     |
 | ---------------------------------------- | ------------------------------------------------------------- |
-| Django models, migrations and repository | [packages/ehrfire-core](packages/ehrfire-core)                |
+| Django models, migrations and repository | [packages/ehrfire-models](packages/ehrfire-models)            |
 | REST API and OpenAPI contract            | [packages/rest-api](packages/rest-api)                        |
 | TypeScript client                        | [packages/ehrfire-client](packages/ehrfire-client)            |
 | Standalone entry point and frontend      | [apps/api](apps/api) and [apps/ehrfire-web](apps/ehrfire-web) |
@@ -56,7 +56,7 @@ See the [standalone guide](docs/standalone.md) for Python and frontend checks,
 local startup, and the Docker Compose setup.
 
 The official FHIR package checksum is intentionally unresolved in
-`packages/fhir-r5/fhir-package-lock.json` because the implementation environment
+`packages/ehrfire-models/fhir-package-lock.json` because the implementation environment
 could not reach the package registry. It must be downloaded, verified, vendored
 or cached according to policy, and locked before claiming conformance.
 

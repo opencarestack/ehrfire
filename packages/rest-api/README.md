@@ -5,9 +5,16 @@ to mount the FHIR API. See the [embedding guide](../../docs/embedding.md).
 The `standalone` extra includes the dependencies for the reference Django
 settings and server.
 
-The initial endpoint surface is intentionally limited to a public R5 capability
-statement and authenticated, tenant-bound CRUD/history/search for the first
-synthetic resource set.
+The generic R5 routes, Bundle entries, CapabilityStatement and live OpenAPI
+use the resource registry from `ehrfire-models`. The model package also
+validates JSON payloads against the registered FHIR resource schemas. The
+default resource set follows the store's REST capabilities. Django settings can
+exclude resources with `EHRFIRE_R5_EXCLUDE_MODELS`.
+
+The REST API uses the tenant-scoped versioned record store for authenticated
+CRUD, history and searches. The live OpenAPI derives resource fields from the
+installed schemas. The checked-in client contract describes the stable API
+envelopes.
 
 Create requests require an `Idempotency-Key` containing 8-128 safe ASCII
 characters. The server stores only its SHA-256 digest and replays the original

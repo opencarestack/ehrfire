@@ -12,8 +12,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-generation = ["pydantic-djmodel>=0.2.0,<1"]
-projections = ["pydantic-djmodel>=0.2.0,<1", "Django>=6.0.8,<6.1"]
+orm = ["pydantic-djmodel>=0.2.0,<1", "Django>=6.0.8,<6.1"]
 
 [dependency-groups]
 test = ["pytest>=8.4,<9", "pydantic-djmodel>=0.2.0,<1", "Django>=6.0.8,<6.1"]

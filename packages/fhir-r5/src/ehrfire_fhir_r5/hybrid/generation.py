@@ -92,7 +92,7 @@ def _choice_constraints():
 
 
 def generate(*, lock: dict, archive: Path | None = None, diagnostic=False):
-    from pydantic_djmodel import GenerationConfig, generate_django_module
+    from pydantic_djmodel.compiler import GenerationConfig, generate_django_module
 
     from ehrfire_fhir_r5.artifacts import validate_lock
 

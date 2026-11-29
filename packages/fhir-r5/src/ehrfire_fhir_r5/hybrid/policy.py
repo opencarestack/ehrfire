@@ -192,7 +192,7 @@ def compiled_policy():
 
 
 def register_mapping_profile():
-    from pydantic_djmodel.profiles import MappingProfile, get_profile, register_profile
+    from pydantic_djmodel.compiler.profiles import MappingProfile, get_profile, register_profile
 
     try:
         existing = get_profile("fhir_hybrid")
@@ -204,7 +204,7 @@ def register_mapping_profile():
 
 
 def _select(model_ir, field_ir):
-    from pydantic_djmodel.profiles import get_profile
+    from pydantic_djmodel.compiler.profiles import get_profile
 
     if model_ir.source_module != "ehrfire_fhir_r5.hybrid.schema":
         raise ValueError("fhir_hybrid accepts only the reviewed lossless projection DTOs")

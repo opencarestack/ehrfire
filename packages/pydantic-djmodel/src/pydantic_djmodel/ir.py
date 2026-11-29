@@ -7,6 +7,7 @@ import inspect
 import json
 import re
 import types
+from collections.abc import Callable
 from dataclasses import asdict, dataclass, replace
 from datetime import date, datetime, time, timedelta
 from decimal import Decimal
@@ -17,6 +18,8 @@ from uuid import UUID
 from pydantic import AnyUrl, BaseModel, TypeAdapter
 
 from .naming import camel_to_snake
+
+ModelResolver = Callable[[type], type[BaseModel] | None]
 
 
 @dataclass(frozen=True, slots=True)
@@ -135,7 +138,9 @@ def _constraints(metadata: Any) -> tuple[tuple[str, Any], ...]:
         ):
             value = getattr(item, name, None)
             if value is not None:
-                if not isinstance(
+                if isinstance(value, re.Pattern) and isinstance(value.pattern, str):
+                    value = {"pattern": value.pattern, "flags": value.flags}
+                elif not isinstance(
                     value, str | int | float | Decimal | bool | date | time | timedelta
                 ):
                     raise ValueError(f"Unsupported constraint {name}: {type(value).__name__}")
@@ -143,7 +148,9 @@ def _constraints(metadata: Any) -> tuple[tuple[str, Any], ...]:
     return tuple(sorted(values.items()))
 
 
-def inspect_type(annotation: Any, *, path: str, metadata: tuple = ()) -> TypeIR:
+def inspect_type(
+    annotation: Any, *, path: str, metadata: tuple = (), resolve_model: ModelResolver | None = None
+) -> TypeIR:
     """Keep every alternative/reference in the IR instead of flattening to text."""
     if get_origin(annotation) is Annotated:
         annotation, *extra = get_args(annotation)
@@ -171,7 +178,10 @@ def inspect_type(annotation: Any, *, path: str, metadata: tuple = ()) -> TypeIR:
     if origin in (Union, types.UnionType):
         nullable = type(None) in args
         remaining = [v for v in args if v is not type(None)]
-        children = tuple(inspect_type(v, path=f"{path}|{i}") for i, v in enumerate(remaining))
+        children = tuple(
+            inspect_type(v, path=f"{path}|{i}", resolve_model=resolve_model)
+            for i, v in enumerate(remaining)
+        )
         if len(children) == 1:
             result = replace(
                 children[0], nullable=nullable, constraints=constraints or children[0].constraints
@@ -238,8 +248,8 @@ def inspect_type(annotation: Any, *, path: str, metadata: tuple = ()) -> TypeIR:
             values=values,
             constraints=constraints,
         )
-    elif _is_subclass(annotation, BaseModel):
-        result = TypeIR("model", name, reference=name, constraints=constraints)
+    elif model := _annotation_model(annotation, resolve_model):
+        result = TypeIR("model", name, reference=_type_name(model), constraints=constraints)
     elif origin in (list, tuple, set, frozenset, dict):
         if not args:
             raise ValueError(f"{path}: collection requires concrete element types")
@@ -251,7 +261,9 @@ def inspect_type(annotation: Any, *, path: str, metadata: tuple = ()) -> TypeIR:
             dict: "dictionary",
         }
         children = tuple(
-            inspect_type(v, path=f"{path}[{i}]") for i, v in enumerate(args) if v is not Ellipsis
+            inspect_type(v, path=f"{path}[{i}]", resolve_model=resolve_model)
+            for i, v in enumerate(args)
+            if v is not Ellipsis
         )
         result = TypeIR(kinds[origin], name, children=children, constraints=constraints)
     else:
@@ -331,7 +343,12 @@ def _core_fingerprint(schema: Any) -> str:
     ).hexdigest()
 
 
-def build_model_ir(model: type[BaseModel], *, target_name: str | None = None) -> ModelIR:
+def build_model_ir(
+    model: type[BaseModel],
+    *,
+    target_name: str | None = None,
+    resolve_model: ModelResolver | None = None,
+) -> ModelIR:
     if not _is_subclass(model, BaseModel):
         raise TypeError("model must be a Pydantic BaseModel class")
     identity = f"{model.__module__}.{model.__qualname__}"
@@ -345,7 +362,9 @@ def build_model_ir(model: type[BaseModel], *, target_name: str | None = None) ->
     used = set()
     for name, info in model.model_fields.items():
         path = f"{identity}.{name}"
-        node = inspect_type(info.annotation, path=path, metadata=tuple(info.metadata))
+        node = inspect_type(
+            info.annotation, path=path, metadata=tuple(info.metadata), resolve_model=resolve_model
+        )
         target = camel_to_snake(name)
         if target in used:
             raise ValueError(f"{path}: Generated field-name collision: {target}")
@@ -436,15 +455,26 @@ def build_model_ir(model: type[BaseModel], *, target_name: str | None = None) ->
     )
 
 
-def model_graph(models: Any) -> tuple[ModelIR, ...]:
+def _annotation_model(
+    annotation: Any, resolve_model: ModelResolver | None
+) -> type[BaseModel] | None:
+    if not isinstance(annotation, type):
+        return None
+    if resolve_model is not None:
+        return resolve_model(annotation)
+    return annotation if issubclass(annotation, BaseModel) else None
+
+
+def model_graph(models: Any, *, resolve_model: ModelResolver | None = None) -> tuple[ModelIR, ...]:
     """Dependency-first DFS; back edges remain named references for static Django FKs."""
     found = {}
+    irs = {}
 
     def visit_type(value: Any) -> None:
         if get_origin(value) is Annotated:
             visit_type(get_args(value)[0])
-        elif _is_subclass(value, BaseModel):
-            visit(value)
+        elif model := _annotation_model(value, resolve_model):
+            visit(model)
         else:
             for arg in get_args(value):
                 visit_type(arg)
@@ -456,13 +486,12 @@ def model_graph(models: Any) -> tuple[ModelIR, ...]:
                 raise ValueError(f"{identity}: conflicting source model identities")
             return
         found[identity] = model
-        build_model_ir(model)
+        irs[identity] = build_model_ir(model, resolve_model=resolve_model)
         for info in model.model_fields.values():
             visit_type(info.annotation)
 
     for model in models:
         visit(model)
-    irs = {key: build_model_ir(value) for key, value in found.items()}
     ordered, active, done = [], set(), set()
 
     def refs(node: TypeIR) -> set[str]:

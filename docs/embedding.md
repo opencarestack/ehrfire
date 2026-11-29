@@ -41,13 +41,13 @@ The JS package is built and packed from the same workspace. Set the prefix
 when embedding it in a same-origin browser app:
 
 ```ts
-import { createEhrfireClient } from "@ehrfire/js";
+import { createEhrfireClient } from "ehrfirejs";
 
 const client = createEhrfireClient({ basePath: "/records" });
 const patient = await client.readResource(tenantId, "Patient", patientId);
 ```
 
-Run `pnpm --filter @ehrfire/js pack` to create the installable tarball.
+Run `pnpm --filter ehrfirejs pack` to create the installable tarball.
 The standard top-level client functions use the standalone application's
 root URL. See the [standalone guide](standalone.md) for the reference server
 and Compose stack.

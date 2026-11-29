@@ -14,10 +14,10 @@
       "policy": {
         "fhir_release": "5.0.0",
         "implementation_sha256": {
-          "generation.py": "4303ee61f7978b7f847e04bd4cfe86ec03819a875cde485ce82986b1b8f81fd0",
-          "mapping.py": "a6d8eb6ccd23500732f431b65fa3456eaf388bab65fc709678405464e1e73b3a",
+          "generation.py": "16c92b573c8af6c9524f77dbc30a73ba74281d1c0565f6e04afcfbb378f2da96",
+          "mapping.py": "86bbabdd898cfae3f9449ea58c0a3d77fd9c8b7cd64c8b3ee3fd1cb4dddb2577",
           "narrative.py": "c859c2609233ed001fd6919ae6922c8ee0ecdd7977952e96fd3072579880a9dc",
-          "policy.py": "74229b2717dfbdd8534b993a97c1c5ff74d24105d7f9c8e5582242c77b0c8f0a",
+          "policy.py": "1d6690b03c1eb8c32aef22571ef4e15319f52b436c14f009f262bfffba32efc5",
           "references.py": "55b9dda96f0d9e4c101e77fbcb8a838f91e22cc5c790d1bd8be7db920e70f290",
           "schema.py": "35a468fb64f6e021877ce5cc2b3dc21107c63961c11360360e6ae058a2c8d5b4",
           "wire.py": "e68217fed305591a3f6a573d825555d7e703a4a1f3d289ed15d3e05072e82482"
@@ -370,7 +370,7 @@
           "Patient",
           "Observation"
         ],
-        "sha256": "c08a0f4497983654148dba39d47f2a2a07e73e597cd83edb33bac1e2efacf401",
+        "sha256": "533cee869ac0df7ee7f6f67e478ded5cf7724deb097ab2b1ae166ecc7d94980f",
         "versions": {
           "fhir-core": "1.1.12",
           "fhir.resources": "8.3.0",
@@ -380,7 +380,7 @@
     },
     "unknown_type_strategy": "error"
   },
-  "configuration_sha256": "a5035bcb3fc42d7bee72c9a1c26b631d5027032dc62fc4c84e63dcb7831cb7ef",
+  "configuration_sha256": "1d6c150ef93fd61e7096410bf9f2b6fc02d771125dbef8eff554214d34526c67",
   "conformance": "not-established",
   "extra_constraints": {
     "ObservationComponentProjection": [
@@ -403,7 +403,7 @@
     "accepted_inputs": false,
     "artifact_integrity": null,
     "fhir_models_version": "8.3.0",
-    "policy_sha256": "c08a0f4497983654148dba39d47f2a2a07e73e597cd83edb33bac1e2efacf401"
+    "policy_sha256": "533cee869ac0df7ee7f6f67e478ded5cf7724deb097ab2b1ae166ecc7d94980f"
   },
   "input_schema_sha256": "a4a4f09749a629228738f7397ac1315d17007570a51ca3eb40b39f43845f468a",
   "mapping_profile": {
@@ -4992,10 +4992,10 @@
     "policy": {
       "fhir_release": "5.0.0",
       "implementation_sha256": {
-        "generation.py": "4303ee61f7978b7f847e04bd4cfe86ec03819a875cde485ce82986b1b8f81fd0",
-        "mapping.py": "a6d8eb6ccd23500732f431b65fa3456eaf388bab65fc709678405464e1e73b3a",
+        "generation.py": "16c92b573c8af6c9524f77dbc30a73ba74281d1c0565f6e04afcfbb378f2da96",
+        "mapping.py": "86bbabdd898cfae3f9449ea58c0a3d77fd9c8b7cd64c8b3ee3fd1cb4dddb2577",
         "narrative.py": "c859c2609233ed001fd6919ae6922c8ee0ecdd7977952e96fd3072579880a9dc",
-        "policy.py": "74229b2717dfbdd8534b993a97c1c5ff74d24105d7f9c8e5582242c77b0c8f0a",
+        "policy.py": "1d6690b03c1eb8c32aef22571ef4e15319f52b436c14f009f262bfffba32efc5",
         "references.py": "55b9dda96f0d9e4c101e77fbcb8a838f91e22cc5c790d1bd8be7db920e70f290",
         "schema.py": "35a468fb64f6e021877ce5cc2b3dc21107c63961c11360360e6ae058a2c8d5b4",
         "wire.py": "e68217fed305591a3f6a573d825555d7e703a4a1f3d289ed15d3e05072e82482"
@@ -5348,7 +5348,7 @@
         "Patient",
         "Observation"
       ],
-      "sha256": "c08a0f4497983654148dba39d47f2a2a07e73e597cd83edb33bac1e2efacf401",
+      "sha256": "533cee869ac0df7ee7f6f67e478ded5cf7724deb097ab2b1ae166ecc7d94980f",
       "versions": {
         "fhir-core": "1.1.12",
         "fhir.resources": "8.3.0",
@@ -5356,7 +5356,7 @@
       }
     }
   },
-  "source_sha256": "71adcdcd1ff3188bffbd7968a1801edd1ee0a2413dffbb1b92c71d0e865e0acf",
+  "source_sha256": "ccdfd3dc53916c30ce4931cc79b8f7d27e586b9cdd2046f75118478a1d7d4be0",
   "versions": {
     "django": "6.0.10",
     "pydantic": "2.14.4",

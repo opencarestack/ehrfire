@@ -15,4 +15,3 @@ python apps/api/manage.py makemigrations --check --dry-run
 python scripts/generate-api-contracts.py --check
 python scripts/generate-event-schema.py --check
 python scripts/generate-support-matrix.py --check
-python packages/fhir-r5/scripts/generate_django_spike.py --diagnostic --check

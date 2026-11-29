@@ -9,7 +9,7 @@ package-mode = false
 requires-poetry = "==2.4.1"
 
 [tool.poetry.group.workspace.dependencies]
-ehrfire-api = { path = "packages/rest-api", develop = true, extras = ["standalone"] }
+ehrfire-api = { path = "packages/ehrfire-api", develop = true, extras = ["standalone"] }
 ehrfire-models = { path = "packages/ehrfire-models", develop = true }
 ehrfire-client = { path = "packages/client", develop = true }
 ehrfire-security = { path = "packages/security", develop = true }

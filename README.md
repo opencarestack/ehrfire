@@ -43,7 +43,7 @@ clinical use.
 | Component                                | Directory                                                               |
 | ---------------------------------------- | ----------------------------------------------------------------------- |
 | Django models, migrations and repository | [packages/ehrfire-models](packages/ehrfire-models)                      |
-| REST API and OpenAPI contract            | [packages/rest-api](packages/rest-api)                                  |
+| REST API and OpenAPI contract            | [packages/ehrfire-api](packages/ehrfire-api)                            |
 | JavaScript and TypeScript client         | [packages/ehrfirejs](packages/ehrfirejs)                                |
 | Python snapshot client                   | [packages/client](packages/client)                                      |
 | Standalone Django launcher and web demo  | [manage.py](manage.py) and [examples/ehrfire-web](examples/ehrfire-web) |
@@ -63,7 +63,7 @@ or cached according to policy, and locked before claiming conformance.
 
 EHRFire source is Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
 EHRFire uses the separately maintained [pydantic-djmodel](https://github.com/opencarestack/pydantic-djmodel) package under the MIT license.
-The initial OpenCareStack scaffolding retains its [BSD license](licenses/BSD-3-Clause.txt).
+The [NOTICE](NOTICE) file includes the BSD 3-Clause license for the original OpenCareStack scaffolding.
 
 ## M01 deployment boundary
 

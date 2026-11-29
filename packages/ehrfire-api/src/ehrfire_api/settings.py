@@ -10,7 +10,7 @@ from . import RELEASE_VERSION
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 DEFAULT_SQLITE_DATABASE = BASE_DIR / "emrfire-development.sqlite3"
-if BASE_DIR.name == "rest-api" and BASE_DIR.parent.name == "packages":
+if BASE_DIR.name == "ehrfire-api" and BASE_DIR.parent.name == "packages":
     BASE_DIR = BASE_DIR.parents[1]
     DEFAULT_SQLITE_DATABASE = BASE_DIR / DEFAULT_SQLITE_DATABASE.name
     legacy_database = BASE_DIR / "apps" / "api" / DEFAULT_SQLITE_DATABASE.name

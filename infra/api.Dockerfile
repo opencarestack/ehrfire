@@ -4,7 +4,7 @@ WORKDIR /app
 COPY pyproject.toml /build/workspace.toml
 COPY packages/ehrfire-models /build/models
 COPY packages/security /build/security
-COPY packages/rest-api /build/api
+COPY packages/ehrfire-api /build/api
 RUN PYDANTIC_DJMODEL_REV="$(python -c 'import tomllib; print(tomllib.load(open("/build/workspace.toml", "rb"))["tool"]["poetry"]["group"]["workspace"]["dependencies"]["pydantic-djmodel"]["rev"])')" \
     && python -m pip install --no-cache-dir \
         "https://github.com/opencarestack/pydantic-djmodel/archive/${PYDANTIC_DJMODEL_REV}.tar.gz" \

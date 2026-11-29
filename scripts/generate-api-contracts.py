@@ -73,7 +73,7 @@ outputs = {
     ROOT / "packages/client/src/ehrfire_client/generated.py": generated(document, "py"),
 }
 # The web client is independently packaged outside the Django backend distribution.
-web = ROOT / "packages/ehrfire-client"
+web = ROOT / "packages/ehrfire-js"
 outputs[web / "src/schema.ts"] = generated(document, "ts")
 for path, expected in outputs.items():
     if args.check:

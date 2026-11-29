@@ -1,6 +1,7 @@
-# @ehrfire/client
+# @ehrfire/js
 
-Independently retained Apache-2.0 browser client with generated EHRFire v1 types.
+JavaScript and TypeScript browser client with generated EHRFire v1 types. The
+separate [Python client](../client) handles workload snapshots.
 It is outside the backend distribution; neither Django nor backend extraction
 needs Node or this package. Publication remains disabled (`private: true`).
 
@@ -15,7 +16,7 @@ UI, offline PHI cache or authorization decision here. The server remains the
 policy authority. Test transports use synthetic fixtures only.
 
 `src/schema.ts` comes from `scripts/generate-api-contracts.py`;
-do not maintain parallel DTOs. Use `pnpm --filter @ehrfire/client test`,
+do not maintain parallel DTOs. Use `pnpm --filter @ehrfire/js test`,
 `typecheck` and `build` with the declared Node/pnpm toolchain after workspace
 resolution. The plain-Node tests exercise the browser transport contract without
 a running service; they are not full frontend or declared-toolchain acceptance.
@@ -25,7 +26,7 @@ a running service; they are not full frontend or declared-toolchain acceptance.
 The default exports use the same-origin standalone API. For a mounted
 Django app, create a client with `createEhrfireClient({ basePath: "/records" })`.
 
-Run `pnpm --filter @ehrfire/client pack` in this workspace to build a tarball
+Run `pnpm --filter @ehrfire/js pack` in this workspace to build a tarball
 with JavaScript and type declarations. See the [embedding guide](../../docs/embedding.md).
 
 ## Local release preparation

@@ -1,6 +1,6 @@
 packages:
-  - apps/ehrfire-web
-  - packages/ehrfire-client
+  - examples/ehrfire-web
+  - packages/ehrfire-js
 
 allowBuilds:
   esbuild: true

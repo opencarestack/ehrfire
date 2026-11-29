@@ -11,7 +11,7 @@ for component in packages/rest-api packages/client packages/security packages/eh
     python -m pytest -c "$component/pyproject.toml" "$component/tests"
 done
 
-python apps/api/manage.py makemigrations --check --dry-run
+python manage.py makemigrations --check --dry-run
 python scripts/generate-api-contracts.py --check
 python scripts/generate-event-schema.py --check
 python scripts/generate-support-matrix.py --check

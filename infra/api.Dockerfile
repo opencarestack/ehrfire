@@ -10,7 +10,7 @@ RUN PYDANTIC_DJMODEL_REV="$(python -c 'import tomllib; print(tomllib.load(open("
         "https://github.com/opencarestack/pydantic-djmodel/archive/${PYDANTIC_DJMODEL_REV}.tar.gz" \
         /build/models /build/security "/build/api[standalone]" \
     && useradd --create-home --uid 10001 ehrfire
-COPY apps/api/manage.py .
+COPY manage.py .
 USER ehrfire
 
 EXPOSE 8000

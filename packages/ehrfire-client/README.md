@@ -20,6 +20,14 @@ do not maintain parallel DTOs. Use `pnpm --filter @ehrfire/client test`,
 resolution. The plain-Node tests exercise the browser transport contract without
 a running service; they are not full frontend or declared-toolchain acceptance.
 
+## Usage
+
+The default exports use the same-origin standalone API. For a mounted
+Django app, create a client with `createEhrfireClient({ basePath: "/records" })`.
+
+Run `pnpm --filter @ehrfire/client pack` in this workspace to build a tarball
+with JavaScript and type declarations. See the [embedding guide](../../docs/embedding.md).
+
 ## Local release preparation
 
 See [ownership, security/support and release gates](RELEASE.md) and the

@@ -743,9 +743,7 @@ class FhirRelationshipIndex(models.Model):
                 fields=["version", "source_path", "kind"], name="ehrfire_relationship_path_uniq"
             )
         ]
-        indexes = [
-            models.Index(fields=["kind", "target_version"], name="ehrfire_relationship_target_idx")
-        ]
+        indexes = [models.Index(fields=["kind", "target_version"], name="ehrfire_rel_target_idx")]
 
     def __str__(self):
         return self.__class__.__name__

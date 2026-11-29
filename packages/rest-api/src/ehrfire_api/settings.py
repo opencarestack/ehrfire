@@ -6,10 +6,15 @@ from urllib.parse import unquote, urlparse
 
 from django.core.exceptions import ImproperlyConfigured
 
+from . import RELEASE_VERSION
+
 BASE_DIR = Path(__file__).resolve().parents[2]
+if BASE_DIR.name == "rest-api" and BASE_DIR.parent.name == "packages":
+    # Keep the editable standalone project's development database in apps/api.
+    BASE_DIR = BASE_DIR.parents[1] / "apps" / "api"
 APP_ENV = os.getenv("EHRFIRE_ENV", "development")
 EHRFIRE_BRAND_NAME = os.getenv("EHRFIRE_BRAND_NAME", "EHRFire").strip() or "EHRFire"
-EHRFIRE_RELEASE_VERSION = "0.1.0"
+EHRFIRE_RELEASE_VERSION = RELEASE_VERSION
 DEBUG = os.getenv("DJANGO_DEBUG", str(APP_ENV == "development")).lower() in {
     "1",
     "true",

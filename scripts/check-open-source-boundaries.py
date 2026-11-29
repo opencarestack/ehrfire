@@ -22,12 +22,11 @@ def imports(tree: ast.AST):
         elif isinstance(node, ast.ImportFrom) and node.module and not node.level:
             yield node.module
         elif isinstance(node, ast.Call) and node.args and isinstance(node.args[0], ast.Constant):
-            if (
-                isinstance(node.func, ast.Name)
-                and node.func.id in {"__import__", "import_module"}
-                or isinstance(node.func, ast.Attribute)
-                and node.func.attr == "import_module"
-            ) and isinstance(node.args[0].value, str):
+            function = node.func
+            is_import = (
+                isinstance(function, ast.Name) and function.id in {"__import__", "import_module"}
+            ) or (isinstance(function, ast.Attribute) and function.attr == "import_module")
+            if is_import and isinstance(node.args[0].value, str):
                 yield node.args[0].value
 
 
@@ -44,7 +43,8 @@ def main() -> int:
                 if any(part in {"node_modules", "dist"} for part in path.parts):
                     continue
                 text = path.read_text(encoding="utf-8")
-                if "@hipercare/" in text or (path.name == "pyproject.toml" and "hipercare-" in text):
+                uses_private_python = path.name == "pyproject.toml" and "hipercare-" in text
+                if "@hipercare/" in text or uses_private_python:
                     failures.add(f"{path.relative_to(ROOT)} references a proprietary package")
     for failure in sorted(failures):
         print(failure)

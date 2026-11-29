@@ -5,12 +5,16 @@
   "license": "Apache-2.0",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
   },
   "scripts": {
     "test": "node tests/client.test.mjs",
     "typecheck": "tsc --noEmit",
-    "build": "tsc -p tsconfig.build.json"
+    "build": "tsc -p tsconfig.build.json",
+    "prepack": "pnpm run build"
   },
   "packageManager": "pnpm@11.22.0",
   "engines": {
@@ -18,5 +22,9 @@
   },
   "devDependencies": {
     "typescript": "^6.0.0"
-  }
+  },
+  "files": [
+    "dist",
+    "NOTICE"
+  ]
 }

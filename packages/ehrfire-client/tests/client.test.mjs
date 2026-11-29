@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { readResource, searchResources } from "../src/index.ts";
+import { createEhrfireClient, readResource, searchResources } from "../src/index.ts";
 
 const tenant = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa";
 await test("browser search uses body, same origin, CSRF and no cache", async () => {
@@ -52,4 +52,28 @@ await test("errors cannot echo upstream payloads or silently accept a different 
   } finally {
     globalThis.fetch = original;
   }
+});
+
+await test("embedded clients use the configured same-origin mount", async (context) => {
+  const fetch = context.mock.method(globalThis, "fetch", async (url) => {
+    assert.equal(url, "/tools/records/fhir/R5/Patient/example");
+    return new Response(JSON.stringify({ resourceType: "Patient", id: "example" }), {
+      headers: { "Content-Type": "application/fhir+json" },
+    });
+  });
+
+  const client = createEhrfireClient({ basePath: "/tools/records/" });
+  assert.equal((await client.readResource(tenant, "Patient", "example")).id, "example");
+
+  for (const basePath of [
+    "https://external.invalid",
+    "//external.invalid",
+    "records",
+    "/records/../internal",
+    "/records/%2f",
+    "/records?target=x",
+  ]) {
+    assert.throws(() => createEhrfireClient({ basePath }), /same-origin/);
+  }
+  assert.equal(fetch.mock.callCount(), 1);
 });

@@ -68,7 +68,7 @@ args = parser.parse_args()
 document = openapi()
 serialized = json.dumps(document, sort_keys=True, indent=2) + "\n"
 outputs = {
-    ROOT / "apps/api/src/ehrfire_api/schemas/openapi-v1.json": serialized,
+    ROOT / "packages/rest-api/src/ehrfire_api/schemas/openapi-v1.json": serialized,
     ROOT / "packages/client/src/ehrfire_client/schemas/openapi-v1.json": serialized,
     ROOT / "packages/client/src/ehrfire_client/generated.py": generated(document, "py"),
 }

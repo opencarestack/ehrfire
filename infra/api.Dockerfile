@@ -4,8 +4,8 @@ WORKDIR /app
 COPY packages/fhir-r5 /build/fhir-r5
 COPY packages/ehrfire-core /build/ehrfire-core
 COPY packages/security /build/security
-COPY apps/api /build/api
-RUN python -m pip install --no-cache-dir /build/fhir-r5 /build/ehrfire-core /build/security /build/api \
+COPY packages/rest-api /build/api
+RUN python -m pip install --no-cache-dir /build/fhir-r5 /build/ehrfire-core /build/security "/build/api[standalone]" \
     && useradd --create-home --uid 10001 ehrfire
 COPY apps/api/manage.py .
 USER ehrfire

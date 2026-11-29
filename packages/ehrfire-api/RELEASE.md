@@ -7,7 +7,7 @@ production support is enabled.
 After declared dependencies are available in a public-only extracted workspace:
 
 ```bash
-(cd packages/rest-api && python -m build)
+(cd packages/ehrfire-api && python -m build)
 ```
 
 Build from the extracted workspace root; local sibling package dependencies must

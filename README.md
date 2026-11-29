@@ -44,7 +44,7 @@ clinical use.
 | ---------------------------------------- | ----------------------------------------------------------------------- |
 | Django models, migrations and repository | [packages/ehrfire-models](packages/ehrfire-models)                      |
 | REST API and OpenAPI contract            | [packages/rest-api](packages/rest-api)                                  |
-| JavaScript and TypeScript client         | [packages/ehrfire-js](packages/ehrfire-js)                              |
+| JavaScript and TypeScript client         | [packages/ehrfirejs](packages/ehrfirejs)                                |
 | Python snapshot client                   | [packages/client](packages/client)                                      |
 | Standalone Django launcher and web demo  | [manage.py](manage.py) and [examples/ehrfire-web](examples/ehrfire-web) |
 

@@ -12,7 +12,7 @@ pnpm-lock.yaml
 # scripts/generate-api-contracts.py
 packages/rest-api/src/ehrfire_api/schemas/openapi-v1.json
 packages/client/src/ehrfire_client/schemas/openapi-v1.json
-packages/ehrfire-js/src/schema.ts
+packages/ehrfirejs/src/schema.ts
 # scripts/generate-event-schema.py
 packages/ehrfire-models/src/ehrfire_core/schemas/resource-change-v1.json
 packages/ehrfire-models/src/ehrfire_core/schemas/resource-change-v2.json

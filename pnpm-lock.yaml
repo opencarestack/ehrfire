@@ -61,7 +61,7 @@ importers:
         specifier: ^4.0.0
         version: 4.1.11(@types/node@22.20.3)(vite@8.3.0(@types/node@22.20.3)(terser@5.51.2)(yaml@2.9.1))
 
-  packages/ehrfire-js:
+  packages/ehrfirejs:
     devDependencies:
       typescript:
         specifier: ^6.0.0

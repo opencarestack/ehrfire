@@ -1,6 +1,6 @@
 packages:
   - examples/ehrfire-web
-  - packages/ehrfire-js
+  - packages/ehrfirejs
 
 allowBuilds:
   esbuild: true

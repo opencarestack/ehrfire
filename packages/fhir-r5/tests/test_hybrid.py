@@ -180,8 +180,8 @@ def test_policy_is_explicit_and_generated_code_is_current():
 
 
 def test_drift_detection_and_reviewable_upgrade(tmp_path):
-    from pydantic_djmodel import diff_manifests
-    from pydantic_djmodel.diff import migration_proposal
+    from pydantic_djmodel.compiler import diff_manifests
+    from pydantic_djmodel.compiler.diff import migration_proposal
 
     lock = json.loads((PACKAGE / "fhir-package-lock.json").read_text())
     generated = generate(lock=lock, diagnostic=True)

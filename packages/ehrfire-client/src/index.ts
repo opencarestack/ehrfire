@@ -62,13 +62,14 @@ export function createEhrfireClient({ basePath = "" }: EhrfireClientOptions = {}
   }
   const prefix = basePath.replace(/\/$/, "");
   return {
-    async readResource(tenant: string, kind: string, id: string): Promise<FHIRResource> {
+    async readResource(this: void, tenant: string, kind: string, id: string): Promise<FHIRResource> {
       const value = await request(`${prefix}${path(kind, id)}`, tenant);
       if (value.resourceType !== kind || value.id !== id)
         throw new Error("EHRFire response identity mismatch");
       return value;
     },
     async searchResources(
+      this: void,
       tenant: string,
       kind: string,
       parameters: Record<string, string>,

@@ -102,7 +102,7 @@ class ProjectionRepository:
     """
 
     def __init__(self, generated_module, *, using="default", diagnostic=False):
-        from pydantic_djmodel import Mapper
+        from pydantic_djmodel.compiler import Mapper
 
         manifest = generated_module.HYBRID_PROVENANCE
         actual = compiled_policy()

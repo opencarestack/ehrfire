@@ -11,6 +11,8 @@ import copy
 import hashlib
 import json
 
+from django.conf import settings
+from django.core.exceptions import ImproperlyConfigured
 from ehrfire_fhir_r5 import content_hash
 from fhir.resources.auditevent import AuditEvent
 from fhir.resources.provenance import Provenance
@@ -142,7 +144,8 @@ def version_digest(version) -> str:
 
 
 def seal_version(version, resolutions=()) -> None:
-    from .projections import synchronize
+    if getattr(settings, "EHRFIRE_PROJECTIONS_ENABLED", False) is not False:
+        raise ImproperlyConfigured("The experimental R5 projection setting has been retired")
 
     version.envelope = metadata(version)
     from .relationships import manifest as relationship_manifest
@@ -154,7 +157,6 @@ def seal_version(version, resolutions=()) -> None:
     version.envelope["relationship_index_hash"] = digest(
         {"relationships": relationship_manifest(version, resolutions)}
     )
-    version.envelope["projection"] = synchronize(version)
     from .references import manifest
 
     version.envelope["reference_index_hash"] = digest(
@@ -176,9 +178,9 @@ def verify_version(version) -> None:
     expected = DELETION_CONTENT_HASH if version.is_deleted else content_hash(version.payload)
     if version.content_hash != expected or (version.is_deleted and version.payload is not None):
         raise IntegrityFailure()
-    from .projections import verify
-
-    verify(version)
+    # The projection marker remains part of existing version hashes.
+    if version.envelope.get("projection") not in (None, "not-activated", "tombstone"):
+        raise IntegrityFailure()
     if version.record_hash and version.record_hash != version_digest(version):
         raise IntegrityFailure()
     if version.record_hash:

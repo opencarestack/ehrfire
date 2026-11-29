@@ -11,7 +11,12 @@ from ehrfire_core.authorization import Action, AuthorizationRequest, Principal, 
 from ehrfire_core.authorization.enforcement import AccessDenied
 from ehrfire_core.authorization.scope import current_scope
 from ehrfire_core.fhir_store import services
-from ehrfire_core.fhir_store.integrity import IntegrityFailure, verify_audit_chain, verify_version
+from ehrfire_core.fhir_store.integrity import (
+    IntegrityFailure,
+    verify_audit_chain,
+    verify_version,
+    version_digest,
+)
 from ehrfire_core.fhir_store.models import (
     FhirAuditEvent,
     FhirIdempotencyRecord,
@@ -154,7 +159,6 @@ def test_no_restore_or_unverified_provenance(kernel):
     [
         "ehrfire_core.fhir_store.integrity.metadata",
         "ehrfire_core.fhir_store.integrity.provenance",
-        "ehrfire_core.fhir_store.projections.synchronize",
         "ehrfire_core.fhir_store.services.index_references",
         "ehrfire_core.fhir_store.services._index_version",
         "ehrfire_core.fhir_store.services.FhirSearchString.objects.create",
@@ -208,11 +212,19 @@ def test_update_delete_faults_preserve_prior_state(kernel, operation, step):
     assert FhirAuditEvent.objects.count() == 1
 
 
-def test_enabling_unaccepted_projection_is_not_a_fallback(kernel, settings):
+def test_enabling_retired_projections_rejects_mutations(kernel, settings):
     settings.EHRFIRE_PROJECTIONS_ENABLED = True
-    with pytest.raises(ImproperlyConfigured, match="not installed"):
+    with pytest.raises(ImproperlyConfigured, match="retired"):
         kernel.create()
     assert not FhirResource.objects.exists()
+
+
+def test_retired_projection_bindings_still_fail_integrity_verification(kernel):
+    version = kernel.create()
+    version.envelope["projection"] = {"id": "synthetic", "source_version": str(version.pk)}
+    version.record_hash = version_digest(version)
+    with pytest.raises(IntegrityFailure):
+        verify_version(version)
 
 
 def test_path_version_index_hidden_targets_and_revoke(kernel):

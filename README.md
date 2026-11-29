@@ -61,8 +61,8 @@ could not reach the package registry. It must be downloaded, verified, vendored
 or cached according to policy, and locked before claiming conformance.
 
 EHRFire source is Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
-The bundled generator retains its [MIT license](packages/pydantic-djmodel/LICENSE),
-and the initial OpenCareStack scaffolding retains its [BSD license](licenses/BSD-3-Clause.txt).
+EHRFire uses the separately maintained [pydantic-djmodel](https://github.com/opencarestack/pydantic-djmodel) package under the MIT license.
+The initial OpenCareStack scaffolding retains its [BSD license](licenses/BSD-3-Clause.txt).
 
 ## M01 deployment boundary
 

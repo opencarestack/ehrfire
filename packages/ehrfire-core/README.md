@@ -23,10 +23,9 @@ an exact observed episode and an idempotent audit receipt. See the
 [operator retry guide](../../docs/outbox-operator-retry.md); no default policy or
 transport is activated.
 
-The bridge to static Patient/Observation projections requires accepted artifacts;
-it never uses diagnostic mode. Neither backend installs those artifacts. Clinical
-policy/Consent, official profiles/terminology, production roles/retention and
-live delivery remain unapproved. Default-deny authorization is unchanged.
+Clinical policy/Consent, official profiles/terminology, production
+roles/retention and live delivery remain unapproved. Default-deny
+authorization is unchanged.
 
 Additive migrations preserve retained labels/data. PostgreSQL guard SQL is
 maintained but has not been executed in the local diagnostic environment.

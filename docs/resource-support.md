@@ -124,4 +124,4 @@ locally. No retained database migration was run.
 See [kernel operations](kernel-operations.md) for transaction/search/guard limits.
 Signing, amendments, patient-generated submissions, verified identity grants,
 private attachment upload/download/scanning, approved terminology/IG artifacts,
-accepted projections and official conformance remain explicit unfinished work.
+and official conformance remain unfinished.

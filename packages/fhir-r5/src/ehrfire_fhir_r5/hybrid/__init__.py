@@ -1,1 +1,1 @@
-"""Experimental, inactive R5 projection tooling; no endpoint or chart activation."""
+"""FHIR narrative and reference handling."""

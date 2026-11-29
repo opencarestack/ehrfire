@@ -2,8 +2,8 @@
 
 This is backend infrastructure for a synthetic demonstration, not clinical
 activation. No shipped access backend grants chart access. No network delivery
-transport or generated projection app is enabled. Use the `ehrfire` Conda
-environment locally; install dependencies with Poetry.
+transport is enabled. Use the `ehrfire` Conda environment locally and install
+dependencies with Poetry.
 
 ## Authorized mutation boundary
 
@@ -40,16 +40,12 @@ mutations without query terms or resource payloads. Pydantic checks their R5
 structure; official validator/terminology evidence and FHIR export endpoints
 remain separate work. Caller-supplied provenance strings are rejected.
 
-### Projections and legacy data
+### Retained evidence
 
-`EHRFIRE_PROJECTIONS_ENABLED` defaults to the boolean `False`. A future private
-composition must install **accepted**, statically generated artifacts/migrations
-and their optional dependencies before selecting `True`. The bridge creates a
-tenant/source-version-bound graph and checks snapshot equality inside the same
-transaction. It never enables `diagnostic=True`. Existing diagnostic artifacts
-are not an activation route. Tombstones create no content projection; old graphs
-remain attached to their immutable versions. Consent projection/terminology and
-approved-input/retained-data projection rebuilds remain open.
+The experimental projection app has been retired. Version envelopes still
+carry the existing projection marker for hash compatibility. Mutations reject
+legacy configurations that enable projections, and integrity verification
+rejects historical bindings to the retired app.
 
 Migrations 0003–0005 are additive; legacy labels/keys remain `emrfire_*`. Retained
 rows keep their payloads/hashes and empty evidence fields (legacy/unattested).

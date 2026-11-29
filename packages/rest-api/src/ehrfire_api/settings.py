@@ -147,7 +147,6 @@ REST_FRAMEWORK = {
 EHRFIRE_AUTHORIZATION_BACKEND = os.getenv("EHRFIRE_AUTHORIZATION_BACKEND", "")
 # Private compositions may override only after input/transport acceptance. These
 # are intentionally not environment toggles or production activation approvals.
-EHRFIRE_PROJECTIONS_ENABLED = False
 EHRFIRE_EVENT_TRANSPORT = ""
 EHRFIRE_OUTBOX_RETRY_POLICY = ""  # Trusted composition must explicitly select a version.
 # Source-only experimental protocols. No environment toggle or shipped authenticator.

@@ -30,7 +30,7 @@ importers:
         specifier: ^8.56.0
         version: 8.70.0(eslint@9.39.5(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
 
-  apps/ehrfire-web:
+  examples/ehrfire-web:
     dependencies:
       '@tanstack/react-query':
         specifier: ^5.90.0
@@ -61,7 +61,7 @@ importers:
         specifier: ^4.0.0
         version: 4.1.11(@types/node@22.20.3)(vite@8.3.0(@types/node@22.20.3)(terser@5.51.2)(yaml@2.9.1))
 
-  packages/ehrfire-client:
+  packages/ehrfirejs:
     devDependencies:
       typescript:
         specifier: ^6.0.0

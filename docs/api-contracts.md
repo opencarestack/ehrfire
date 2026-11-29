@@ -120,7 +120,7 @@ complete those contracts rather than treating DTOs as implemented workflows.
 `ehrfire-client` accepts an injected reviewed transport and validates snapshot
 shapes, tenant/version correspondence and hash. Its transport owns credentials,
 fixed origin, TLS, deadlines, byte bounds and redirect rejection. No live adapter
-or Pipeline workflow is enabled. `@ehrfire/client` provides same-origin reads and
+or Pipeline workflow is enabled. `ehrfirejs` provides same-origin reads and
 CSRF-protected body search, never the private workload API. Both are intended-public
 Apache-2.0 packages with publication disabled; private consumers depend on them,
 never the reverse. Consumer tests are network-free synthetic evidence only.

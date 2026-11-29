@@ -22,7 +22,7 @@ report or a claim that every base-profile invariant passes.
 ```bash
 conda activate ehrfire
 python scripts/generate-support-matrix.py --check
-python apps/api/manage.py ehrfire_support
+python manage.py ehrfire_support
 ```
 
 The management command prints static nonclinical metadata without querying the

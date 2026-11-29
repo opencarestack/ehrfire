@@ -20,9 +20,14 @@ and `EHRFIRE_SECURITY_TEST_DATABASE_URL` to a disposable PostgreSQL database to
 exercise PostgreSQL-specific checks. For a local development server:
 
 ```sh
-python apps/api/manage.py migrate
-python apps/api/manage.py runserver 127.0.0.1:8001
+python manage.py migrate
+python manage.py runserver 127.0.0.1:8001
 ```
+
+New source checkouts default to `emrfire-development.sqlite3` in the repository
+root. If only the previous `apps/api/emrfire-development.sqlite3` exists, the
+standalone launcher still uses it. Set `EHRFIRE_DATABASE_URL` to select a database
+explicitly.
 
 Django app labels `emrfire_tenancy` and `emrfire_fhir_store`, SQL names, content
 types and migration keys carry existing data identities. Rehearse upgrades in

@@ -9,9 +9,13 @@ from django.core.exceptions import ImproperlyConfigured
 from . import RELEASE_VERSION
 
 BASE_DIR = Path(__file__).resolve().parents[2]
+DEFAULT_SQLITE_DATABASE = BASE_DIR / "emrfire-development.sqlite3"
 if BASE_DIR.name == "rest-api" and BASE_DIR.parent.name == "packages":
-    # Keep the editable standalone project's development database in apps/api.
-    BASE_DIR = BASE_DIR.parents[1] / "apps" / "api"
+    BASE_DIR = BASE_DIR.parents[1]
+    DEFAULT_SQLITE_DATABASE = BASE_DIR / DEFAULT_SQLITE_DATABASE.name
+    legacy_database = BASE_DIR / "apps" / "api" / DEFAULT_SQLITE_DATABASE.name
+    if legacy_database.is_file() and not DEFAULT_SQLITE_DATABASE.exists():
+        DEFAULT_SQLITE_DATABASE = legacy_database
 APP_ENV = os.getenv("EHRFIRE_ENV", "development")
 EHRFIRE_BRAND_NAME = os.getenv("EHRFIRE_BRAND_NAME", "EHRFire").strip() or "EHRFire"
 EHRFIRE_RELEASE_VERSION = RELEASE_VERSION
@@ -100,7 +104,7 @@ DATABASES = {
     "default": database_from_url(
         os.getenv(
             "EHRFIRE_DATABASE_URL",
-            f"sqlite://{BASE_DIR / 'emrfire-development.sqlite3'}",
+            f"sqlite://{DEFAULT_SQLITE_DATABASE}",
         )
     )
 }

@@ -23,7 +23,7 @@ Current scope:
 - Versioned evidence/Provenance, chained access audit and an EHR-owned leased
   polling dispatcher (no delivery transport selected). See
   [kernel operations](docs/kernel-operations.md).
-- No frontend or Node dependency. The retained shell lives at `apps/ehrfire-web`.
+- No frontend or Node dependency. The retained shell lives at `examples/ehrfire-web`.
 - Default-deny authorization and allowlisted `/healthz`, `/readyz` and R5 metadata.
 - Generated OpenAPI/Python/browser contracts, server-controlled response metadata,
   body-only bounded search and an isolated Django-free snapshot client. Bounded
@@ -40,12 +40,13 @@ clinical use.
 
 ## Workspace
 
-| Component                                | Directory                                                     |
-| ---------------------------------------- | ------------------------------------------------------------- |
-| Django models, migrations and repository | [packages/ehrfire-models](packages/ehrfire-models)            |
-| REST API and OpenAPI contract            | [packages/rest-api](packages/rest-api)                        |
-| TypeScript client                        | [packages/ehrfire-client](packages/ehrfire-client)            |
-| Standalone entry point and frontend      | [apps/api](apps/api) and [apps/ehrfire-web](apps/ehrfire-web) |
+| Component                                | Directory                                                               |
+| ---------------------------------------- | ----------------------------------------------------------------------- |
+| Django models, migrations and repository | [packages/ehrfire-models](packages/ehrfire-models)                      |
+| REST API and OpenAPI contract            | [packages/rest-api](packages/rest-api)                                  |
+| JavaScript and TypeScript client         | [packages/ehrfirejs](packages/ehrfirejs)                                |
+| Python snapshot client                   | [packages/client](packages/client)                                      |
+| Standalone Django launcher and web demo  | [manage.py](manage.py) and [examples/ehrfire-web](examples/ehrfire-web) |
 
 See the [embedding guide](docs/embedding.md) to use the Django or REST package
 in an existing project.

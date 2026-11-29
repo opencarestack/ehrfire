@@ -32,7 +32,7 @@ def imports(tree: ast.AST):
 
 def main() -> int:
     failures = set()
-    for folder in ("apps", "packages"):
+    for folder in ("examples", "packages"):
         for path in (ROOT / folder).rglob("*.py"):
             tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
             for name in imports(tree):

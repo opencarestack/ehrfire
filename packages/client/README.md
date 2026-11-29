@@ -1,4 +1,4 @@
-# ehrfire-client
+# ehrfire-client (Python)
 
 Apache-2.0, Django-free Python 3.14 contracts and a narrow EHRFire snapshot
 client. No chart ORM, HTTP library, credentials, cache or retry policy is included.

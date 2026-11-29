@@ -8,6 +8,7 @@ from .generator import GeneratedModule, GenerationConfig, generate_django_module
 from .ir import ExternalReference, FieldIR, ModelIR, TypeIR, build_model_ir, model_graph
 from .mapping import Mapper
 from .profiles import FieldMapping, MappingProfile, register_profile
+from .registry import register_models
 from .strategies import FieldOverride
 
 
@@ -40,5 +41,6 @@ __all__ = [
     "diff_manifests",
     "generate_django_module",
     "model_graph",
+    "register_models",
     "register_profile",
 ]

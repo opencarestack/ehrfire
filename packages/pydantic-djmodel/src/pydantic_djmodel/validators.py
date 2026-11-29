@@ -18,7 +18,7 @@ class ScalarConstraints:
 
     def __call__(self, value):
         for name, bound in self.constraints.items():
-            if isinstance(bound, dict):
+            if isinstance(bound, dict) and name != "pattern":
                 bound = decode(bound, {})
             if isinstance(value, Decimal) and name in {"gt", "ge", "lt", "le", "multiple_of"}:
                 bound = Decimal(str(bound))
@@ -38,7 +38,10 @@ class ScalarConstraints:
             elif name == "max_length":
                 valid = len(value) <= bound
             elif name == "pattern":
-                valid = re.search(bound, value) is not None
+                if isinstance(bound, dict):
+                    valid = re.search(bound["pattern"], value, bound["flags"]) is not None
+                else:
+                    valid = re.search(bound, value) is not None
             if not valid:
                 raise ValidationError(
                     "Value violates generated scalar constraint.", code="generated_constraint"

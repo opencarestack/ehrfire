@@ -14,7 +14,7 @@ ehrfire-core = { path = "packages/ehrfire-core", develop = true }
 ehrfire-client = { path = "packages/client", develop = true }
 ehrfire-security = { path = "packages/security", develop = true }
 ehrfire-fhir-r5 = { path = "packages/fhir-r5", develop = true }
-pydantic-djmodel = { git = "https://github.com/xmnlab/pydantic-djmodel.git", rev = "de84337009f07f2cd8e9b629f6fdf1e1b20226b9" }
+pydantic-djmodel = { git = "https://github.com/opencarestack/pydantic-djmodel.git", rev = "2be5717bd684c986fd4d29494d92a5f26ae0f5f1" }
 
 [dependency-groups]
 dev = [
@@ -27,7 +27,6 @@ dev = [
 [tool.ruff]
 line-length = 100
 target-version = "py314"
-extend-exclude = ["packages/fhir-r5/src/ehrfire_fhir_r5/generated/models.py"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "S", "DJ", "RUF"]

@@ -42,14 +42,14 @@ for settings, versioned event schemas, retained-data limits and the open gates.
 ## Install schema-derived Django models
 
 Add `ehrfire_fhir_r5.orm` to `INSTALLED_APPS` to manage Django tables for
-schema-derived R5 models directly. The workspace installs the external `pydantic-djmodel`
-dependency from the GitHub revision pinned in [pyproject.toml](../../pyproject.toml).
-For an independent installation, install `pydantic-djmodel` from that revision
-until a PyPI release includes the registry API.
+schema-derived R5 models directly. Installing `ehrfire-models` brings in
+`pydantic-djmodel>=0.3.0` from PyPI.
 
 The app calls the library's `register()` function with the installed
-`fhir.resources` package. Single-target FHIR references become Django
-relationships. Polymorphic references and embedded FHIR data use JSON.
+`fhir.resources` package. EHRFire reads the R5 reference metadata so a single
+concrete target in the registry becomes a foreign key, or a many-to-many
+relationship for a list. Polymorphic references, references to excluded
+targets and embedded FHIR data use JSON.
 Django keeps its own primary key and maps the FHIR ID to `pydantic_id`.
 
 For a reusable installation, create a migrations package in the Django project

@@ -13,7 +13,6 @@ ehrfire-api = { path = "packages/ehrfire-api", develop = true, extras = ["standa
 ehrfire-models = { path = "packages/ehrfire-models", develop = true }
 ehrfire-client = { path = "packages/client", develop = true }
 ehrfire-security = { path = "packages/security", develop = true }
-pydantic-djmodel = { git = "https://github.com/opencarestack/pydantic-djmodel.git", rev = "2be5717bd684c986fd4d29494d92a5f26ae0f5f1" }
 
 [dependency-groups]
 dev = [

@@ -517,17 +517,29 @@ def test_openapi_is_public_current_and_documents_inactive_intents():
     assert not any("grant" in path or "proposed" in path for path in response.json()["paths"])
 
 
-def test_excluded_resource_is_removed_from_api_contract_and_bundle(client, settings):
-    settings.EHRFIRE_R5_EXCLUDE_MODELS = ("fhir.resources.observation.Observation",)
+@pytest.mark.parametrize(
+    ("include", "exclude", "expected"),
+    [
+        (None, ("fhir.resources.observation.Observation",), ["Patient", "Encounter"]),
+        (["Patient", "Organization"], (), ["Patient"]),
+        ("Patient, Encounter, Observation", "Observation", ["Patient", "Encounter"]),
+        ([], (), []),
+    ],
+)
+def test_model_selection_filters_api_contract_and_bundle(
+    client, settings, include, exclude, expected
+):
+    settings.EHRFIRE_R5_INCLUDE_MODELS = include
+    settings.EHRFIRE_R5_EXCLUDE_MODELS = exclude
     settings.EHRFIRE_BUNDLES_ENABLED = True
 
     assert client.get("/fhir/R5/Observation").status_code == 404
     metadata = client.get("/fhir/R5/metadata").json()
-    assert {entry["type"] for entry in metadata["rest"][0]["resource"]} == {"Patient", "Encounter"}
+    assert {entry["type"] for entry in metadata["rest"][0]["resource"]} == set(expected)
     contract = client.get("/fhir/R5/openapi.json").json()
     assert "R5Observation" not in contract["components"]["schemas"]
-    resource_enum = contract["paths"]["/fhir/R5/{resource_type}"]["parameters"][0]["schema"]["enum"]
-    assert resource_enum == ["Patient", "Encounter"]
+    resource_type = contract["paths"]["/fhir/R5/{resource_type}"]["parameters"][0]["schema"]
+    assert resource_type == ({"type": "string", "enum": expected} if expected else {"not": {}})
 
     response = client.post(
         "/fhir/R5",

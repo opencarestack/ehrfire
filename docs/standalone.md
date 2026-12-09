@@ -34,6 +34,25 @@ types and migration keys carry existing data identities. Rehearse upgrades in
 a disposable environment before considering any retained database. See
 [kernel operations](kernel-operations.md) and the [API limitations](api-contracts.md).
 
+## Select R5 models
+
+The standalone server reads comma-separated model names from its environment.
+For example, to serve Patient and Encounter:
+
+```sh
+export EHRFIRE_R5_INCLUDE_MODELS=Patient,Encounter
+```
+
+To serve everything the API supports except Observation, leave the include
+variable unset and set `EHRFIRE_R5_EXCLUDE_MODELS=Observation`. An explicitly
+empty include variable selects no models. Docker Compose accepts the same
+variables from the shell or the project's `.env` file.
+
+Restart the server or recreate the API container after changing the settings.
+`/fhir/R5/metadata` lists the enabled REST resources. The standalone server
+uses the versioned record store. Hosts that also install the schema-derived
+Django app can use the [same selection for its tables](../packages/ehrfire-models/README.md#select-r5-models).
+
 ## Frontend
 
 Use Node 24 and pnpm 11.22. Run the API on localhost port 8001 for the frontend

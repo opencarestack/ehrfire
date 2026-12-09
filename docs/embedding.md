@@ -11,6 +11,8 @@ Run the host's `python manage.py migrate`. The EHRFire migrations use the host's
 `AUTH_USER_MODEL` and keep the `emrfire_tenancy` and `emrfire_fhir_store` app labels.
 For projects that also need schema-derived R5 tables, see the
 [models package guide](../packages/ehrfire-models/README.md#install-schema-derived-django-models).
+Configure the [R5 model selection](../packages/ehrfire-models/README.md#select-r5-models)
+in the host's `settings.py` to choose the generated models and narrow its FHIR REST resources.
 
 Install `ehrfire-api` for HTTP access and add `rest_framework` to the host's
 `INSTALLED_APPS`. Mount the FHIR routes at a prefix of your choice:

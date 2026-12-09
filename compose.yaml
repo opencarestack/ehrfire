@@ -18,6 +18,8 @@ services:
       dockerfile: infra/api.Dockerfile
     environment:
       EHRFIRE_ENV: development
+      EHRFIRE_R5_INCLUDE_MODELS:
+      EHRFIRE_R5_EXCLUDE_MODELS:
       DJANGO_DEBUG: "false"
       EHRFIRE_DATABASE_URL: postgresql://ehrfire:${POSTGRES_PASSWORD}@db:5432/ehrfire
     depends_on:

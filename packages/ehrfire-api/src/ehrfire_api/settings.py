@@ -19,6 +19,8 @@ if BASE_DIR.name == "ehrfire-api" and BASE_DIR.parent.name == "packages":
 APP_ENV = os.getenv("EHRFIRE_ENV", "development")
 EHRFIRE_BRAND_NAME = os.getenv("EHRFIRE_BRAND_NAME", "EHRFire").strip() or "EHRFire"
 EHRFIRE_RELEASE_VERSION = RELEASE_VERSION
+EHRFIRE_R5_INCLUDE_MODELS = os.getenv("EHRFIRE_R5_INCLUDE_MODELS")
+EHRFIRE_R5_EXCLUDE_MODELS = os.getenv("EHRFIRE_R5_EXCLUDE_MODELS")
 DEBUG = os.getenv("DJANGO_DEBUG", str(APP_ENV == "development")).lower() in {
     "1",
     "true",

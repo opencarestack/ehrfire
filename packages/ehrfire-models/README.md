@@ -54,17 +54,44 @@ Django keeps its own primary key and maps the FHIR ID to `pydantic_id`.
 
 For a reusable installation, create a migrations package in the Django project
 and configure `MIGRATION_MODULES = {"ehrfire_r5_models": "myproject.fhir_migrations"}`.
-Set `EHRFIRE_R5_EXCLUDE_MODELS` to omit classes or dotted import paths from both
-Django discovery and the REST surface.
 
-After installing or upgrading `fhir.resources`, run:
+### Select R5 models
+
+Set the model selection in the host project's `settings.py`. For example, to
+generate exactly two models and keep the link from an observation to its encounter:
+
+```python
+EHRFIRE_R5_INCLUDE_MODELS = ["Observation", "Encounter"]
+```
+
+To start with the full R5 catalog and omit a model, set only the exclusion list:
+
+```python
+EHRFIRE_R5_EXCLUDE_MODELS = ["Observation"]
+```
+
+Both lists accept case-sensitive class names, full class paths, and module
+paths. `Patient` selects that class alone. `fhir.resources.patient` selects
+the whole module, including `PatientContact`. Exclusions take precedence if
+you use both settings. An omitted include list selects all R5 schemas, and an
+empty include list selects none. An unknown include name raises a configuration
+error at startup. R4B and STU3 are always excluded.
+
+The selection applies to the optional ORM app and to the supported resources
+served by the FHIR REST API. References to unselected targets use JSON.
+Standalone deployments can use the [environment variables](../../docs/standalone.md#select-r5-models).
+
+After changing the selection or upgrading `fhir.resources`, restart Django
+with the new settings. For projects using the ORM app, generate migrations
+with the same settings used by the application:
 
 ```bash
 python manage.py makemigrations ehrfire_r5_models
 ```
 
-Django compares the discovered schema with the previous migration state. Review
-the generated operations before running `migrate`. The opt-in app manages
+Django compares the discovered schema with the previous migration state. Removing
+a selected model can drop its table or change relationship fields. Review the
+operations and migrate any data you need to retain before applying them. The opt-in app manages
 resource-specific tables. The REST API uses the versioned record store and
 validates payloads against the same R5 schemas.
 

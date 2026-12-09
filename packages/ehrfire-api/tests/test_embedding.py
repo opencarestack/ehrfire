@@ -4,10 +4,47 @@ import sys
 from pathlib import Path
 
 import pytest
+from django.core.exceptions import ImproperlyConfigured
 from django.test import override_settings
+from ehrfire_fhir_r5.discovery import registered_schemas
 from test_fhir_api import IDEMPOTENCY_HEADER, explicit_synthetic_backend, patient, tenant_client
 
 __all__ = ["explicit_synthetic_backend", "tenant_client"]
+
+
+@pytest.mark.parametrize("name", ["Pateint", "fhir.resources.R4B.patient.Patient"])
+def test_include_rejects_unknown_r5_models(settings, name):
+    settings.EHRFIRE_R5_INCLUDE_MODELS = [name]
+    with pytest.raises(ImproperlyConfigured, match="EHRFIRE_R5_INCLUDE_MODELS") as exc:
+        registered_schemas()
+    assert name in str(exc.value)
+
+
+def test_standalone_settings_read_model_selection_from_environment():
+    subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            """
+import django
+django.setup()
+from ehrfire_fhir_r5.discovery import registered_schemas
+from ehrfire_fhir_r5.registry import rest_resource_models
+schemas = {model.__name__ for model in registered_schemas()}
+assert {"Patient", "PatientContact"} <= schemas
+assert "Observation" not in schemas
+assert set(rest_resource_models()) == {"Patient"}
+""",
+        ],
+        env={
+            **os.environ,
+            "DJANGO_SETTINGS_MODULE": "ehrfire_api.settings",
+            "EHRFIRE_R5_INCLUDE_MODELS": "fhir.resources.patient, Observation",
+            "EHRFIRE_R5_EXCLUDE_MODELS": "Observation",
+        },
+        check=True,
+        timeout=60,
+    )
 
 
 def test_independent_host_loads_models_migrations_and_routes():

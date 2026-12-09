@@ -8,8 +8,10 @@ settings and server.
 The generic R5 routes, Bundle entries, CapabilityStatement and live OpenAPI
 use the resource registry from `ehrfire-models`. The model package also
 validates JSON payloads against the registered FHIR resource schemas. The
-default resource set follows the store's REST capabilities. Django settings can
-exclude resources with `EHRFIRE_R5_EXCLUDE_MODELS`.
+default resource set follows the store's REST capabilities. Use
+`EHRFIRE_R5_INCLUDE_MODELS` to select resources explicitly or
+`EHRFIRE_R5_EXCLUDE_MODELS` to omit them. For examples, see the
+[model selection guide](../ehrfire-models/README.md#select-r5-models).
 
 The REST API uses the tenant-scoped versioned record store for authenticated
 CRUD, history and searches. The live OpenAPI derives resource fields from the

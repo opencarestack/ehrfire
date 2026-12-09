@@ -1,9 +1,7 @@
 # Embed EHRFire in a Django project
 
 Install `ehrfire-models` for the Django apps and policy-enforcing repository.
-An independent install currently needs `pydantic-djmodel` from the GitHub revision
-in the workspace's [pyproject.toml](../pyproject.toml). Add both record store
-apps to the host's `INSTALLED_APPS`.
+Add both record store apps to the host's `INSTALLED_APPS`.
 
 ```python
 INSTALLED_APPS += ["ehrfire_core.tenancy", "ehrfire_core.fhir_store"]
